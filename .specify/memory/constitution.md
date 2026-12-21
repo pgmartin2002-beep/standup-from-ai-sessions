@@ -1,50 +1,77 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+Sync Impact Report
+- Version change: template → 1.0.0 (initial ratification)
+- Principles defined: I. Private by Default; II. Human in the Loop; III. Honest, Evidence-Backed Output;
+  IV. Local AI Sessions as Core, Everything Else Optional; V. Windows-First, Install in Under 5 Minutes;
+  VI. Spec-First, AI-Generated Code; VII. Tested with Synthetic Data Only
+- Sections added: Product Boundaries & Constraints; Development Workflow & Quality Gates; Governance
+- Sources: docs/intent.md, docs/adr/001–004 (all currently "Proposed")
+- Templates reviewed: .specify/templates/plan-template.md (Constitution Check gate applies these principles),
+  spec-template.md, tasks-template.md — no changes required
+- Follow-up TODOs: confirm runtime (Node.js/TS vs. Python) when ADR-001 is accepted; bump PATCH/MINOR
+  if ADRs 001–004 change when moved from Proposed to Accepted
+-->
+
+# standup-from-ai-sessions Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Private by Default (NON-NEGOTIABLE)
+- Only sessions whose `cwd` matches a user-approved workspace allowlist are read; subfolders can be excluded with a denylist. Folders outside the allowlist are never opened.
+- Raw transcripts MUST be compacted and scrubbed for common secret patterns (API keys, tokens, passwords, private keys) locally, before anything leaves the process.
+- Before any LLM call the user MUST see the selected sessions and the exact redacted payload, and be able to uncheck or edit items.
+- Synthesis goes only to the LLM provider the user selected (authenticated agent CLI, own API key, or local Ollama). No telemetry, no central server, no manager reporting.
+- Credentials for optional integrations are stored locally, owned by the user, and never committed.
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+*Rationale:* developer machines mix work and personal projects, and company AI policy restricts where work context may go (ADR-004).
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### II. Human in the Loop (NON-NEGOTIABLE)
+- The product produces an editable draft that the user copies. v1 MUST NOT post to Slack, Teams or any other channel.
+- Any future posting feature is opt-in and only after a preview.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+*Rationale:* the user owns what is said in their name.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### III. Honest, Evidence-Backed Output
+- Items in the `AI-specific note` are classified from deterministic signals (file-editing tool calls, local Git state, PR state) into: applied & validated, applied pending human review, proposed/research, or prose-only.
+- Anything deduced only from text MUST be marked `[inferred]`.
+- Output follows the 4-block format (Completed yesterday, Planned today, Blockers/approvals/decisions, AI-specific note), max 5–6 lines per block, grouped by ticket, in Slack `mrkdwn` or Teams Markdown, in the user's chosen language.
+- Generation MUST use a strict prompt and structured output contract so quality is consistent across providers (ADR-002).
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+### IV. Local AI Sessions as Core, Everything Else Optional
+- Reading Claude Code and GitHub Copilot CLI transcripts is the only required source in v1.
+- Local Git, GitHub, Jira and one Calendar provider are optional plugins. When one is missing or fails, the draft is still produced with what is available (graceful degradation).
+- Each integration uses its official and simplest auth path: no auth for local Git, `gh` or PAT for GitHub, API token for Jira, OAuth 2.0 (device code or PKCE on `127.0.0.1`) for Calendar (ADR-003).
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### V. Windows-First, Install in Under 5 Minutes
+- Paths, shell commands and install steps MUST work on Windows (`%USERPROFILE%`, backslashes, `COPILOT_HOME`); session paths are configurable and resolved cross-platform.
+- v1 ships as a local CLI that serves a web UI bound strictly to `127.0.0.1` (ADR-001).
+- A community member MUST be able to install from the README and get a usable draft in under 5 minutes of setup, with under 30 seconds per run.
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+### VI. Spec-First, AI-Generated Code
+- No feature is implemented without a Spec Kit specification under `specs/`. The flow is `/speckit-specify` → (`/speckit-clarify`) → `/speckit-plan` → `/speckit-tasks` → `/speckit-implement` → `/speckit-converge`.
+- Architectural and stack choices are recorded as ADRs in `docs/adr/`; plans MUST NOT contradict an accepted ADR.
+- Code is generated by AI coding agents (Claude Code, GitHub Copilot CLI), per the challenge rules, and reviewed by a human through pull requests.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+### VII. Tested with Synthetic Data Only
+- Every implemented spec includes automated tests in `tests/` covering its acceptance criteria and edge cases.
+- Fixtures in `tests/fixtures/` are anonymized and synthetic. Real session logs, tokens or company documents MUST NEVER be committed.
+- Privacy behaviour (allowlist, redaction, preview) is verified with synthetic secret-leak fixtures.
+
+## Product Boundaries & Constraints
+- Strictly a personal productivity tool. Productivity metrics, management dashboards and team monitoring are out of scope.
+- Default time window is the previous working day, with manual overrides (24h, 48h, 72h, since last standup).
+- v1 scope: Windows; Claude Code and Copilot CLI sessions; one calendar provider. macOS/Linux packaging, IDE agents, a second calendar and direct posting are post-v1.
+- Open source under the MIT license, public on GitHub.
+
+## Development Workflow & Quality Gates
+- Every plan runs the Constitution Check against Principles I–VII before research and again after design; violations are justified in the plan's Complexity Tracking table or the design is changed.
+- Every change lands through a pull request reviewed by the other teammate.
+- `AGENTS.md` is the shared runtime guidance for all coding agents and MUST stay consistent with this constitution and `docs/intent.md`.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
+- This constitution supersedes other practices in the repository. `docs/intent.md` describes the product; this document sets the rules that specs, plans and code must follow.
+- Amendments are made through a pull request that updates this file (via `/speckit-constitution`), states the version bump, and updates dependent templates and `AGENTS.md` when needed.
+- Versioning: MAJOR for removing or redefining a principle, MINOR for adding a principle or section, PATCH for clarifications.
+- Reviewers check compliance on every pull request.
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
-
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: 2026-12-21 | **Last Amended**: 2026-12-21
