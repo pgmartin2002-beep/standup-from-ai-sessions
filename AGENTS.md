@@ -2,13 +2,13 @@
 
 Instructions for AI coding agents (Claude Code, GitHub Copilot CLI, etc.) working on `standup-from-ai-sessions`.
 
-## Workflow: Intent → ADR → Spec → Code
+## Workflow: Intent → ADR → GitHub Spec Kit (SDD) → Code
 1. **Read `docs/intent.md` first** to align with scope, principles, and v1 boundaries.
 2. **Check `docs/adr/`** before making architectural or stack choices; do not contradict accepted ADRs.
-3. **Follow Spec-Driven Development (`specs/`):**
-   - Never implement a feature without an approved spec in `specs/`.
-   - Implement strictly against the spec's data contracts, edge cases, and acceptance criteria.
-   - If a requirement is missing or ambiguous, update the spec first rather than guessing in code.
+3. **Follow GitHub Spec Kit (`.specify/` & `.github/skills/speckit-*`):**
+   - Keep `.specify/memory/constitution.md` aligned with `docs/intent.md` via `/speckit-constitution`.
+   - For each feature, run the official Spec Kit flow: `/speckit-specify` → (optional `/speckit-clarify`) → `/speckit-plan` → `/speckit-tasks` → `/speckit-implement` → `/speckit-converge`.
+   - Never implement a feature without a Spec Kit specification under `specs/`.
 4. **Tests & fixtures:**
    - Every spec implementation must include automated tests in `tests/` covering its acceptance criteria and edge cases.
    - Use only anonymized synthetic data in `tests/fixtures/`—never commit real user session logs, tokens, or company-internal documents.
