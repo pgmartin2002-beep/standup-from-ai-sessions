@@ -1,50 +1,137 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+# standup-from-ai-sessions Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Private by Default (NON-NEGOTIABLE)
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+- The app MUST read only sessions whose `cwd` matches a user-approved workspace allowlist;
+  subfolders inside an allowed root MAY be excluded with a denylist. Folders outside the
+  allowlist MUST NOT be opened.
+- Raw transcripts MUST be compacted and scrubbed for common secret patterns (API keys, tokens,
+  passwords, private keys) locally, before any data leaves the process.
+- Before any LLM call, the user MUST see the selected sessions and the exact redacted payload,
+  and MUST be able to uncheck sessions or edit items.
+- Synthesis MUST go only to the provider the user selected: their authenticated agent CLI
+  (`copilot` or `claude`), their own API key, or a local model (Ollama).
+- The app MUST NOT send telemetry, use a central server, or report to managers.
+- Credentials for optional integrations MUST be stored in the OS credential store (Windows
+  Credential Manager, macOS Keychain, libsecret) and MUST NEVER be written to plain-text config
+  or committed.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+Rationale: developer machines mix work and personal projects, transcripts can contain secrets,
+and company AI policy restricts where work context may go (ADR-004).
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### II. Human in the Loop (NON-NEGOTIABLE)
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+- The product MUST produce an editable draft that the user copies. v1 MUST NOT post to Slack,
+  Teams or any other channel.
+- Any future posting feature MUST be opt-in and MUST show a preview first.
+- Sources that capture conversations (e.g., Teams calls in v2) MUST only suggest items and ask
+  the user; nothing from them enters the draft without explicit confirmation.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+Rationale: the user owns what is said in their name.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### III. Honest, Evidence-Backed Output
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+- `AI-specific note` items MUST be classified from deterministic signals (file-editing tool
+  calls, local Git state, PR state) into: applied & validated, applied pending human review,
+  proposed/research, or prose-only.
+- Anything deduced only from text MUST be marked `[inferred]`.
+- Work MUST be attributed by the timestamp of each message or tool call, not by session start,
+  and the same work seen in several sessions, agents or sources MUST be merged into one item.
+- Output MUST follow the 4-block format (Completed yesterday, Planned today,
+  Blockers/approvals/decisions, AI-specific note), with at most 6 lines per block, grouped by
+  ticket, in Slack `mrkdwn` or Teams Markdown, in the user's chosen language.
+- Generation MUST use a strict prompt and structured output contract so results are consistent
+  across providers (ADR-002).
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+Rationale: a standup the team cannot trust is worse than none; the differentiator is evidence,
+not LLM guesswork.
+
+### IV. Local AI Sessions as Core, Everything Else Optional
+
+- Reading Claude Code and GitHub Copilot CLI transcripts is the only required source in v1.
+- Local Git, GitHub, Jira and one calendar provider are optional plugins. When one is missing
+  or fails, the draft MUST still be produced and the UI MUST say which source was skipped and
+  why.
+- Each integration MUST use its official and simplest auth path: none for local Git, `gh` or
+  PAT for GitHub, API token for Jira, OAuth 2.0 (device code or PKCE on `127.0.0.1`) for the
+  calendar (ADR-003).
+- Transcript parsers MUST be versioned per agent; unknown formats or fields MUST be skipped with
+  a visible warning instead of failing the whole run.
+
+Rationale: AI sessions hold the ticketless work no other tool sees, and their formats are not
+public contracts, so the core must be robust and every extra source must stay optional.
+
+### V. Windows-First, Install in Under 5 Minutes
+
+- Paths, shell commands and install steps MUST work on Windows (`%USERPROFILE%`, `%APPDATA%`,
+  backslashes, `COPILOT_HOME`); session paths MUST be configurable and resolved cross-platform.
+- v1 ships as a local CLI that serves a web UI bound strictly to `127.0.0.1` (ADR-001).
+- A community member MUST be able to install from the README alone and get a usable draft with
+  under 5 minutes of setup and under 30 seconds per run.
+- A `--demo` mode with bundled synthetic data MUST let anyone try the full flow without their
+  own sessions.
+- Empty states (no sessions found, empty allowlist) MUST explain the cause and offer a fix.
+
+Rationale: the challenge is won by community members who install and use the app; any setup
+friction loses them.
+
+### VI. Spec-First, AI-Generated Code
+
+- No feature is implemented without a Spec Kit specification under `specs/`. The flow is
+  `/speckit-specify` → (`/speckit-clarify`) → `/speckit-plan` → `/speckit-tasks` →
+  `/speckit-implement` → `/speckit-converge`.
+- Architectural and stack choices MUST be recorded as ADRs in `docs/adr/`; plans MUST NOT
+  contradict an accepted ADR.
+- Code is generated by AI coding agents (Claude Code, GitHub Copilot CLI) and reviewed by a
+  human through pull requests.
+
+Rationale: the challenge requires building without hand-writing code, and specs keep two people
+and two agents aligned.
+
+### VII. Tested with Synthetic Data Only
+
+- Every implemented spec MUST include automated tests in `tests/` covering its acceptance
+  criteria and edge cases.
+- Fixtures in `tests/fixtures/` MUST be anonymized and synthetic, including one fixture set per
+  known transcript format version. Real session logs, tokens or company documents MUST NEVER be
+  committed.
+- Privacy behaviour (allowlist, redaction, preview) MUST be verified with synthetic secret-leak
+  fixtures.
+
+Rationale: tests are what make AI-generated code trustworthy, and the repository is public.
+
+## Product Boundaries & Constraints
+
+- Strictly a personal productivity tool. Productivity metrics, management dashboards and team
+  monitoring are out of scope.
+- Primary v1 user: a developer who uses Claude Code and/or GitHub Copilot CLI.
+- Default time window is the previous working day, computed from configurable working days,
+  timezone and holidays, with manual overrides (24h, 48h, 72h, since last generated standup).
+  v1 stores only the timestamp of the last generation, not its content.
+- v1 scope: Windows; Claude Code and Copilot CLI sessions; one calendar provider. macOS/Linux
+  packaging, IDE agents, a second calendar, Microsoft Teams ad-hoc calls and standup coaching
+  (v2 priority), standup history and direct posting are post-v1.
+- Open source under the MIT license, public on GitHub.
+
+## Development Workflow & Quality Gates
+
+- Every plan MUST run the Constitution Check against Principles I–VII before research and again
+  after design; violations are justified in the plan's Complexity Tracking table or the design
+  is changed.
+- Every change lands through a pull request reviewed by the other teammate.
+- `AGENTS.md` is the shared runtime guidance for all coding agents and MUST stay consistent with
+  this constitution and `docs/intent.md`.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+- This constitution supersedes other practices in the repository. `docs/intent.md` describes the
+  product; this document sets the rules that specs, plans and code must follow.
+- Amendments are made through a pull request that runs `/speckit-constitution`, states the
+  version bump, and updates `AGENTS.md` when needed.
+- Versioning: MAJOR for removing or redefining a principle, MINOR for adding a principle or
+  section or materially expanding guidance, PATCH for clarifications and wording.
+- Reviewers MUST check compliance with this constitution on every pull request.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: 2026-12-21 | **Last Amended**: 2026-12-21
