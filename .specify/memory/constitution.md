@@ -46,6 +46,7 @@ Sync Impact Report
 - Paths, shell commands and install steps MUST work on Windows (`%USERPROFILE%`, backslashes, `COPILOT_HOME`); session paths are configurable and resolved cross-platform.
 - v1 ships as a local CLI that serves a web UI bound strictly to `127.0.0.1` (ADR-001).
 - A community member MUST be able to install from the README and get a usable draft in under 5 minutes of setup, with under 30 seconds per run.
+- A `--demo` mode with bundled synthetic data MUST let anyone try the full flow without their own sessions.
 
 ### VI. Spec-First, AI-Generated Code
 - No feature is implemented without a Spec Kit specification under `specs/`. The flow is `/speckit-specify` → (`/speckit-clarify`) → `/speckit-plan` → `/speckit-tasks` → `/speckit-implement` → `/speckit-converge`.
@@ -60,7 +61,8 @@ Sync Impact Report
 ## Product Boundaries & Constraints
 - Strictly a personal productivity tool. Productivity metrics, management dashboards and team monitoring are out of scope.
 - Default time window is the previous working day, with manual overrides (24h, 48h, 72h, since last standup).
-- v1 scope: Windows; Claude Code and Copilot CLI sessions; one calendar provider. macOS/Linux packaging, IDE agents, a second calendar and direct posting are post-v1.
+- v1 scope: Windows; Claude Code and Copilot CLI sessions; one calendar provider. macOS/Linux packaging, IDE agents, a second calendar, Microsoft Teams ad-hoc calls (v2 priority) and direct posting are post-v1.
+- Any source that captures conversations (e.g., Teams calls) only suggests items and asks the user; nothing enters the draft without explicit confirmation.
 - Open source under the MIT license, public on GitHub.
 
 ## Development Workflow & Quality Gates
