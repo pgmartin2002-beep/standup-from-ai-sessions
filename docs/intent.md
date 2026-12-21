@@ -6,7 +6,6 @@ Draft a developer's daily standup in ~30 seconds from the work they actually did
 ## Context
 - **Challenge:** "Pesadill_IA antes de Navidad" (233 Academy, Rebeldes IÁgiles). Build, without writing code by hand, an open-source GitHub app that is easy to install and genuinely useful day to day.
 - **Company workflow ("minimal meetings"):** 1-week Scrumban cycles with synchronous standups 2 days/week and short, scannable written standups in Slack/Teams on the remaining days.
-- **Challenge timeline:** Sprint 1 (Dec 16 – Jan 4): idea, spec and first prototype. Sprint 2 (Jan 5 – 15): installable version. Sprint 3 (Jan 16 – 22): polish, 3-minute video and delivery in Logros. Winner announced Jan 26 by community votes.
 - **Existing alternatives:** Repos such as `aetheronhq/standup-zero` and `kennedyraju55/standup-generator` aggregate GitHub/Jira or manual task input (and in `standup-zero`'s case auto-post to Slack). Neither reads local AI coding sessions, distinguishes applied vs. pending-review agent work, or uses calendar context.
 
 ## What It Replaces
