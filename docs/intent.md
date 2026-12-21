@@ -122,11 +122,11 @@ Before calling the LLM, the app extracts deterministic signals locally from sess
 - Works reliably with real sessions from both Claude Code and GitHub Copilot CLI, including Mondays/post-holiday gaps.
 - Another community member can install and use it from the README alone.
 
-## Open Decisions
-1. **Packaging / UI shell for Windows v1:** Native desktop app (e.g., Electron/Tauri) vs. local CLI + localhost web UI (evaluating install friction vs. UX).
-2. **Default LLM provider:** Local model (Ollama) vs. user API key (OpenAI/Anthropic/GitHub Models) as the primary guided path.
-3. **Auth for optional integrations:** Personal Access Tokens / `gh` CLI vs. OAuth for Jira, GitHub, and Calendar.
-4. **Company policy alignment:** Confirming acceptable use of local AI session history with external vs. local LLMs.
+## Open Decisions (Tracked as ADRs)
+1. **Packaging / UI shell for Windows v1:** Proposed in [`docs/adr/001-windows-packaging-and-ui.md`](adr/001-windows-packaging-and-ui.md) (local CLI + `127.0.0.1` web UI; runtime Node.js/TS vs. Python to confirm in review).
+2. **Default LLM provider:** Proposed in [`docs/adr/002-llm-provider-strategy.md`](adr/002-llm-provider-strategy.md) (selectable provider adapter: authenticated agent CLI like Copilot CLI / Claude Code, direct API key, or local Ollama).
+3. **Auth for optional integrations:** Proposed in [`docs/adr/003-integration-authentication.md`](adr/003-integration-authentication.md) (official & simplest per source: local Git no-auth, `gh`/PAT for GitHub, API Token for Jira, OAuth 2.0 for Calendar).
+4. **Company policy alignment:** Proposed in [`docs/adr/004-company-policy-and-session-privacy.md`](adr/004-company-policy-and-session-privacy.md) (company-approved LLM provider + local allowlist, compaction, secret redaction, and mandatory preview).
 
 ## Repository
 - **Name:** `standup-from-ai-sessions`
