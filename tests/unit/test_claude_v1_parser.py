@@ -36,3 +36,16 @@ def test_claude_malformed_lines_missing_timestamps_and_unknown_version_warn():
     result = parser.parse(unknown, ParseContext(unknown, "unknown"))
     assert result.session is None
     assert result.warnings[-1].code is WarningCode.UNKNOWN_FORMAT_VERSION
+
+
+def test_claude_real_record_fields_keep_session_branch_and_command():
+    source = FIXTURES / "v1" / "session_real_fields.jsonl"
+    result = ClaudeCodeV1Parser().parse(source, ParseContext(source, "real-fields"))
+    assert not result.warnings
+    session = result.session
+    assert session is not None
+    assert session.format_version == "v1"
+    assert session.branch == "feature/DEMO-1-greeting"
+    tool_call = next(event for event in session.events if event.kind is EventKind.TOOL_CALL)
+    assert tool_call.tool_name == "Bash"
+    assert "git push origin feature/DEMO-1-greeting" in tool_call.text

@@ -9,6 +9,7 @@
   - ADR-001 selects Python + FastAPI + lightweight static UI with zero native C++ compilation on Windows.
   - Using stdlib `dataclasses` in the core ingestion layer keeps Spec 001 lightweight, fast, and independent of web-framework serialization (FastAPI/Pydantic can wrap or convert these models cleanly in Spec 006).
   - Windows does not ship an IANA timezone database in the OS; `tzdata` ensures `zoneinfo.ZoneInfo` works identically on Windows and POSIX, including DST transitions (23h/25h days).
+  - The stdlib only exposes the host timezone as a fixed offset, not as an IANA name. `tzlocal` (pure Python) resolves the name on Windows and POSIX, so the default schedule follows the user's local time.
 - **Alternatives considered**:
   - *Pydantic v2 models directly in Spec 001*: Adds binary wheel dependency (`pydantic-core`) to the lowest-level core package and can lag behind newest Python releases (e.g., 3.15). Deferred to the HTTP API layer in Spec 006.
   - *`pytz`*: Deprecated in favor of stdlib `zoneinfo` + `tzdata`.
@@ -27,7 +28,8 @@
 - **Rationale**:
   - Constitution Principle IV mandates versioned parsers per agent so undocumented transcript schema changes degrade gracefully with a visible warning (`unknown_format_version`) instead of crashing.
   - Adding a `v2` parser later requires registering a new parser class + synthetic fixture set without modifying `v1` logic.
-  - Line-by-line JSONL parsing catches `json.JSONDecodeError` per line, emits a `malformed_line` warning with line number, and continues parsing the rest of the file.
+  - Line-by-line JSONL parsing catches `json.JSONDecodeError` per line, emits a `malformed_line` warning with line number, and continues parsing the rest of the file. Lines with invalid UTF-8 are handled the same way.
+  - Claude Code records carry a `version` field with the CLI release (e.g. `"2.0.75"`), not a transcript format version. Dotted releases are ignored for format detection; only an explicit format version can reject a session.
 - **Alternatives considered**:
   - *Single monolithic parser with `if/else` checks*: Harder to test per format version and more likely to silently misparse new schemas.
 

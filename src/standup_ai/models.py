@@ -3,8 +3,9 @@
 from dataclasses import dataclass, field
 from datetime import date, datetime, timezone
 from enum import Enum
-import os
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
+from tzlocal import get_localzone_name
 
 
 class AgentType(str, Enum):
@@ -41,8 +42,11 @@ class WarningCode(str, Enum):
 
 
 def _default_timezone() -> str:
-    local_timezone = datetime.now().astimezone().tzinfo
-    return getattr(local_timezone, "key", None) or os.environ.get("TZ", "UTC")
+    # datetime only exposes a fixed offset, so ask the OS for the IANA name (needed for DST).
+    try:
+        return get_localzone_name() or "UTC"
+    except (LookupError, ValueError):
+        return "UTC"
 
 
 @dataclass(frozen=True)

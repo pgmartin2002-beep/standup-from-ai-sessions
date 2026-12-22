@@ -1,5 +1,7 @@
 """Claude Code JSONL v1 transcript parser."""
 
+import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -19,6 +21,21 @@ from standup_ai.models import (
     WarningCode,
 )
 from standup_ai.ingestion.paths import normalize_workspace_path
+
+
+# Claude Code writes its own release (e.g. "2.0.75") in each record's "version" field.
+# That is not a transcript format version, so it must not reject the session.
+_CLI_RELEASE = re.compile(r"^\d+\.\d+")
+
+
+def _declared_format_version(record: dict[str, Any]) -> str | None:
+    value = record.get("format_version")
+    if value is None:
+        value = record.get("version")
+        if value is None or _CLI_RELEASE.match(str(value)):
+            return None
+    version = str(value)
+    return f"v{version}" if version.isdigit() else version
 
 
 def _event_content(record: dict[str, Any]) -> Any:
@@ -67,11 +84,9 @@ class ClaudeCodeV1Parser(SessionParser):
         records, warnings = read_jsonl(source, self.agent)
         version = self.format_version
         for _, record in records:
-            raw_version = record.get("format_version", record.get("version"))
-            if raw_version is not None:
-                version = str(raw_version)
-                if version.isdigit():
-                    version = f"v{version}"
+            declared = _declared_format_version(record)
+            if declared is not None:
+                version = declared
                 break
         if version != self.format_version:
             return ParseResult(
@@ -90,10 +105,15 @@ class ClaudeCodeV1Parser(SessionParser):
             )
 
         workspace: str | None = None
+        branch: str | None = None
         events: list[SessionEvent] = []
         for line_number, record in records:
             if workspace is None and isinstance(record.get("cwd"), str):
                 workspace = normalize_workspace_path(record["cwd"])
+            # The branch can change during a session; keep the latest named one.
+            git_branch = _optional_string(record.get("gitBranch"))
+            if git_branch is not None and git_branch != "HEAD":
+                branch = git_branch
             event_type = str(record.get("type", "")).lower()
             if event_type not in {"user", "assistant"}:
                 continue
@@ -133,14 +153,18 @@ class ClaudeCodeV1Parser(SessionParser):
                     continue
                 block_type = str(block.get("type", "")).lower()
                 if block_type == "tool_use":
+                    tool_input = block.get("input", {})
+                    tool_text = _text(tool_input)
+                    if not tool_text and tool_input:
+                        tool_text = json.dumps(tool_input, ensure_ascii=False, default=str)
                     events.append(
                         SessionEvent(
                             str(block.get("id", record.get("uuid", f"line-{line_number}-{emitted}"))),
                             timestamp,
                             EventKind.TOOL_CALL,
-                            _text(block.get("input", "")),
+                            tool_text,
                             str(block.get("name", "")) or None,
-                            _target_paths(block.get("input", {})),
+                            _target_paths(tool_input),
                         )
                     )
                     emitted += 1
@@ -195,7 +219,7 @@ class ClaudeCodeV1Parser(SessionParser):
             session_id=str(metadata.get("session_id") or context.session_id),
             workspace_path=workspace,
             repository=_optional_string(metadata.get("repository")),
-            branch=_optional_string(metadata.get("branch")),
+            branch=branch or _optional_string(metadata.get("branch")),
             summary=_optional_string(metadata.get("summary")),
             source_path=str(source),
             events=tuple(sorted(events, key=lambda event: event.timestamp)),

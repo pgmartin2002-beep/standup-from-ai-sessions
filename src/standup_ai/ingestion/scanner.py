@@ -19,7 +19,7 @@ from standup_ai.models import (
 
 def _claude_workspace(source: Path) -> str | None:
     try:
-        with source.open("r", encoding="utf-8") as handle:
+        with source.open("r", encoding="utf-8", errors="replace") as handle:
             for line in handle:
                 if '"cwd"' not in line:
                     continue
