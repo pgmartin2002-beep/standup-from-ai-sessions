@@ -66,3 +66,11 @@ Append-only engineering log recording meaningful milestones, decisions, and Spec
   - Roadmap/intent: only merged work counts as "applied & validated"; tightened inputs for 003–006.
   - Spec 001: the default window now ends just before today, so weekend and holiday work is kept (spec, code and tests).
 - **Next:** Review with both teammates, then start Spec 002.
+
+## 2026-12-22 — Outlook and Google Calendar as separate specs
+- **Agent / Contributor:** Claude Code
+- **Branch / Spec:** `docs/calendar-specs-split`
+- **Done:**
+  - Roadmap: Outlook 365 (011) and Google Calendar (012) are independent specs again; one ships in v1 and ADR-005 decides which.
+  - Outlook does not depend on Teams: 011 builds the Microsoft Graph connection that the post-v1 Teams source reuses. Documented the administrator approval both may need.
+- **Next:** Test calendar consent in a real tenant, then write ADR-005.

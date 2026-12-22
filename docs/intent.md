@@ -119,7 +119,7 @@ Before calling the LLM, the app extracts deterministic signals locally from sess
 - macOS and Linux packaging/verification.
 - VS Code Copilot sessions and other coding agents.
 - Second calendar provider.
-- **Microsoft Teams calls & chats (v2 priority):** Read the user's ad-hoc Teams calls that were not scheduled in the calendar (e.g., "You talked with Pedro for 45 minutes") via Microsoft Graph call records, and optionally meeting transcripts or recaps where the tenant allows it. The app does not decide on its own: it asks the user guiding questions ("What was it about? Should it go into today's standup?") and suggests a line for the right block only if the user confirms. Same privacy rules apply: opt-in, local processing, preview before any LLM call.
+- **Microsoft Teams calls & chats (v2 priority):** Read the user's ad-hoc Teams calls that were not scheduled in the calendar (e.g., "You talked with Pedro for 45 minutes") via Microsoft Graph (call records are only available to tenant-wide applications, so the user's own chat call events are the option to validate first), and optionally meeting transcripts or recaps where the tenant allows it. The app does not decide on its own: it asks the user guiding questions ("What was it about? Should it go into today's standup?") and suggests a line for the right block only if the user confirms. Same privacy rules apply: opt-in, local processing, preview before any LLM call.
 - **Standup coaching suggestions (v2):** Point out gaps or vague items in the draft (e.g., a long untracked call, a blocker with no owner, a ticket with no update in days) and ask questions to improve the daily.
 - Direct posting to Slack/Teams (opt-in after preview).
 - Standup history and shareable team templates.
@@ -150,7 +150,7 @@ Before calling the LLM, the app extracts deterministic signals locally from sess
 2. **Default LLM provider:** Accepted in [`docs/adr/002-llm-provider-strategy.md`](adr/002-llm-provider-strategy.md) (selectable provider adapter: authenticated agent CLI like Copilot CLI / Claude Code, direct API key, or local Ollama).
 3. **Auth for optional integrations:** Accepted in [`docs/adr/003-integration-authentication.md`](adr/003-integration-authentication.md) (official & simplest per source: local Git no-auth, `gh`/PAT for GitHub, API Token for Jira, OAuth 2.0 for Calendar).
 4. **Company policy alignment:** Accepted in [`docs/adr/004-company-policy-and-session-privacy.md`](adr/004-company-policy-and-session-privacy.md) (company-approved LLM provider + local allowlist, compaction, secret redaction, and mandatory preview).
-5. **Calendar providers (Outlook 365 vs. Google Calendar):** Pending ADR-005. Because Microsoft Graph (Outlook 365 / Teams) and Google Calendar have fundamentally different auth, APIs, and tenant-consent requirements, they are **two separate optional plugins/specs**, and only one ships in v1 (ADR-005 decides which); Outlook 365 depends on validating Microsoft Graph / Teams access first.
+5. **Calendar providers (Outlook 365 vs. Google Calendar):** Pending ADR-005. Because Microsoft Graph (Outlook 365 / Teams) and Google Calendar have fundamentally different auth, APIs, and tenant-consent requirements, they are **two separate optional plugins/specs**, and only one ships in v1 (ADR-005 decides which); Outlook 365 depends on calendar consent in the user's tenant, not on the Teams integration, which will reuse its Microsoft Graph connection.
 
 ## Repository
 - **Name:** `standup-from-ai-sessions`
