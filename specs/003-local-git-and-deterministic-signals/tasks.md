@@ -29,7 +29,7 @@ description: "Actionable, dependency-ordered task list for Spec 003: Local Git I
 
 **Purpose**: Initialize the new `sources/` and `signals/` subpackages inside `src/standup_ai/`.
 
-- [ ] T001 Create package scaffolding files `src/standup_ai/sources/__init__.py` and `src/standup_ai/signals/__init__.py` per `plan.md`
+- [X] T001 Create package scaffolding files `src/standup_ai/sources/__init__.py` and `src/standup_ai/signals/__init__.py` per `plan.md`
 
 ---
 
@@ -39,9 +39,9 @@ description: "Actionable, dependency-ordered task list for Spec 003: Local Git I
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete.
 
-- [ ] T002 [P] Implement `SourceStatus`, `OptionalSourceResult`, and `OptionalSource` protocol in `src/standup_ai/sources/contract.py` (enforcing `OptionalSourceResult.source_id`, `OptionalSourceResult.status`, and `OptionalSourceResult.skip_reason` constraints per `data-model.md`) and re-export them in `src/standup_ai/sources/__init__.py`
-- [ ] T003 [P] Implement immutable signal domain models (`EvidenceCategory`, `GitCommitInfo`, `LocalGitWorkspaceSnapshot`, `ExternalMergeSignal`, `EvidenceItem`, `WorkItem`, `EnrichmentReport`) in `src/standup_ai/signals/models.py` (enforcing `EvidenceCategory`, `GitCommitInfo.timestamp`, `GitCommitInfo.subject`, `LocalGitWorkspaceSnapshot.active_branch`, `LocalGitWorkspaceSnapshot.remote_default_branch`, `EvidenceItem.category`, `EvidenceItem.inferred`, `WorkItem.work_item_id`, `WorkItem.primary_category`, `WorkItem.first_activity_at`, and `WorkItem.last_activity_at` per `data-model.md`)
-- [ ] T004 [P] Write unit tests for `SourceStatus` and `OptionalSourceResult` validation rules (`source_id` non-empty, `skip_reason` required when `status != SourceStatus.OK`) in `tests/unit/test_source_contract.py`
+- [X] T002 [P] Implement `SourceStatus`, `OptionalSourceResult`, and `OptionalSource` protocol in `src/standup_ai/sources/contract.py` (enforcing `OptionalSourceResult.source_id`, `OptionalSourceResult.status`, and `OptionalSourceResult.skip_reason` constraints per `data-model.md`) and re-export them in `src/standup_ai/sources/__init__.py`
+- [X] T003 [P] Implement immutable signal domain models (`EvidenceCategory`, `GitCommitInfo`, `LocalGitWorkspaceSnapshot`, `ExternalMergeSignal`, `EvidenceItem`, `WorkItem`, `EnrichmentReport`) in `src/standup_ai/signals/models.py` (enforcing `EvidenceCategory`, `GitCommitInfo.timestamp`, `GitCommitInfo.subject`, `LocalGitWorkspaceSnapshot.active_branch`, `LocalGitWorkspaceSnapshot.remote_default_branch`, `EvidenceItem.category`, `EvidenceItem.inferred`, `WorkItem.work_item_id`, `WorkItem.primary_category`, `WorkItem.first_activity_at`, and `WorkItem.last_activity_at` per `data-model.md`)
+- [X] T004 [P] Write unit tests for `SourceStatus` and `OptionalSourceResult` validation rules (`source_id` non-empty, `skip_reason` required when `status != SourceStatus.OK`) in `tests/unit/test_source_contract.py`
 
 **Checkpoint**: Foundation ready — user story implementation can now begin.
 
@@ -57,13 +57,13 @@ description: "Actionable, dependency-ordered task list for Spec 003: Local Git I
 
 > **NOTE: Write these tests FIRST and verify they FAIL before implementation.**
 
-- [ ] T005 [P] [US1] Write unit tests for local Git workspace inspection (HEAD active branch, dirty/uncommitted file paths, `--all` in-window commits, repo `user.email`/`user.name` author filtering with warning fallback, unpushed commit detection, remote default branch merge verification, `redact_text()` scrubbing on commit subjects and branch names, workspace path deduplication, and Windows path normalization) in `tests/unit/test_local_git.py`
-- [ ] T006 [P] [US1] Write unit tests for deterministic 4-category classification (`applied_validated`, `applied_pending_review`, `proposed_research`, `prose_inferred` with `inferred=True`, mixed edits + unchecked plan preservation, reverted/discarded edits warning, `ExternalMergeSignal` merge upgrade, and strict time-window event filtering) in `tests/unit/test_classifier.py`
+- [X] T005 [P] [US1] Write unit tests for local Git workspace inspection (HEAD active branch, dirty/uncommitted file paths, `--all` in-window commits, repo `user.email`/`user.name` author filtering with warning fallback, unpushed commit detection, remote default branch merge verification, `redact_text()` scrubbing on commit subjects and branch names, workspace path deduplication, and Windows path normalization) in `tests/unit/test_local_git.py`
+- [X] T006 [P] [US1] Write unit tests for deterministic 4-category classification (`applied_validated`, `applied_pending_review`, `proposed_research`, `prose_inferred` with `inferred=True`, mixed edits + unchecked plan preservation, reverted/discarded edits warning, `ExternalMergeSignal` merge upgrade, and strict time-window event filtering) in `tests/unit/test_classifier.py`
 
 ### Implementation for User Story 1
 
-- [ ] T007 [US1] Implement zero-auth, zero-network local Git inspector `inspect_local_git_workspaces()` in `src/standup_ai/signals/local_git.py` using stdlib `subprocess.run(..., shell=False)` with `GIT_OPTIONAL_LOCKS=0`, `GIT_TERMINAL_PROMPT=0`, normalized Windows path matching, workspace deduplication, `origin/HEAD` → `origin/main` → `origin/master` resolution, author-filtered `--all` in-window commit scanning, unpushed/merged detection, and `redact_text()` scrubbing for `GitCommitInfo.subject` and `LocalGitWorkspaceSnapshot.active_branch` per `data-model.md`
-- [ ] T008 [US1] Implement deterministic 4-category evidence classifier `classify_session_evidence()` in `src/standup_ai/signals/classifier.py` enforcing `EvidenceItem.category` and `EvidenceItem.inferred` per `data-model.md`, canonical editing-tool detection, strict time-window event attribution, mixed-session unchecked plan preservation, reverted-edit warnings, and `ExternalMergeSignal` merge verification
+- [X] T007 [US1] Implement zero-auth, zero-network local Git inspector `inspect_local_git_workspaces()` in `src/standup_ai/signals/local_git.py` using stdlib `subprocess.run(..., shell=False)` with `GIT_OPTIONAL_LOCKS=0`, `GIT_TERMINAL_PROMPT=0`, normalized Windows path matching, workspace deduplication, `origin/HEAD` → `origin/main` → `origin/master` resolution, author-filtered `--all` in-window commit scanning, unpushed/merged detection, and `redact_text()` scrubbing for `GitCommitInfo.subject` and `LocalGitWorkspaceSnapshot.active_branch` per `data-model.md`
+- [X] T008 [US1] Implement deterministic 4-category evidence classifier `classify_session_evidence()` in `src/standup_ai/signals/classifier.py` enforcing `EvidenceItem.category` and `EvidenceItem.inferred` per `data-model.md`, canonical editing-tool detection, strict time-window event attribution, mixed-session unchecked plan preservation, reverted-edit warnings, and `ExternalMergeSignal` merge verification
 
 **Checkpoint**: User Story 1 is independently functional and testable (MVP).
 
@@ -77,12 +77,12 @@ description: "Actionable, dependency-ordered task list for Spec 003: Local Git I
 
 ### Tests for User Story 2
 
-- [ ] T009 [P] [US2] Write unit tests for ticket key extraction (default uppercase regex, false-positive exclusions such as `UTF-8`/`SHA-256`/`ISO-8601`, configurable custom pattern, branch > prompt > commit primary-ticket precedence, `related_tickets`) and multi-agent/commit de-duplication (Claude Code + Copilot CLI collapse, ticketless `(workspace, branch)` grouping, `WorkItem.primary_category` precedence, strict time-window bounds) in `tests/unit/test_tickets_and_dedup.py`
+- [X] T009 [P] [US2] Write unit tests for ticket key extraction (default uppercase regex, false-positive exclusions such as `UTF-8`/`SHA-256`/`ISO-8601`, configurable custom pattern, branch > prompt > commit primary-ticket precedence, `related_tickets`) and multi-agent/commit de-duplication (Claude Code + Copilot CLI collapse, ticketless `(workspace, branch)` grouping, `WorkItem.primary_category` precedence, strict time-window bounds) in `tests/unit/test_tickets_and_dedup.py`
 
 ### Implementation for User Story 2
 
-- [ ] T010 [P] [US2] Implement configurable ticket key extraction (`DEFAULT_TICKET_PATTERN`, technical-token false-positive exclusion, and branch > prompt > commit primary-ticket precedence returning primary + related tickets) in `src/standup_ai/signals/tickets.py`
-- [ ] T011 [US2] Implement multi-session, multi-agent, and local Git commit de-duplication `deduplicate_work_items()` in `src/standup_ai/signals/deduplicator.py` enforcing `WorkItem.work_item_id`, `WorkItem.primary_category`, `WorkItem.first_activity_at`, and `WorkItem.last_activity_at` per `data-model.md`, preserving ticketless work items grouped by normalized workspace and branch (depends on T008, T010)
+- [X] T010 [P] [US2] Implement configurable ticket key extraction (`DEFAULT_TICKET_PATTERN`, technical-token false-positive exclusion, and branch > prompt > commit primary-ticket precedence returning primary + related tickets) in `src/standup_ai/signals/tickets.py`
+- [X] T011 [US2] Implement multi-session, multi-agent, and local Git commit de-duplication `deduplicate_work_items()` in `src/standup_ai/signals/deduplicator.py` enforcing `WorkItem.work_item_id`, `WorkItem.primary_category`, `WorkItem.first_activity_at`, and `WorkItem.last_activity_at` per `data-model.md`, preserving ticketless work items grouped by normalized workspace and branch (depends on T008, T010)
 
 **Checkpoint**: User Stories 1 and 2 both work independently and together.
 
@@ -96,13 +96,13 @@ description: "Actionable, dependency-ordered task list for Spec 003: Local Git I
 
 ### Tests for User Story 3
 
-- [ ] T012 [P] [US3] Add graceful-degradation unit tests covering `enabled=False` (`SourceStatus.SKIPPED`), missing `git` binary (`SourceStatus.ERROR`), non-Git folders, corrupted `.git`, unborn branch, detached HEAD, missing remote default branch, and per-workspace timeouts (`SourceStatus.PARTIAL`/`ERROR`) in `tests/unit/test_local_git.py` and `tests/unit/test_source_contract.py`
+- [X] T012 [P] [US3] Add graceful-degradation unit tests covering `enabled=False` (`SourceStatus.SKIPPED`), missing `git` binary (`SourceStatus.ERROR`), non-Git folders, corrupted `.git`, unborn branch, detached HEAD, missing remote default branch, and per-workspace timeouts (`SourceStatus.PARTIAL`/`ERROR`) in `tests/unit/test_local_git.py` and `tests/unit/test_source_contract.py`
 
 ### Implementation for User Story 3
 
-- [ ] T013 [US3] Harden per-workspace and source-level degradation in `src/standup_ai/signals/local_git.py` so disabled config, missing `git` executable, non-Git directories, corrupted metadata, unborn/detached HEAD, missing remotes, and subprocess timeouts never raise unhandled exceptions and always populate `OptionalSourceResult.status` and non-empty `OptionalSourceResult.skip_reason` per `data-model.md`
-- [ ] T014 [US3] Implement `enrich_sessions()` orchestrator in `src/standup_ai/signals/pipeline.py` wiring Spec 002 `PrivacyPipelineResult`, optional `inspect_local_git_workspaces()`, `classify_session_evidence()`, ticket matching, `deduplicate_work_items()`, and `ExternalMergeSignal` inputs into `EnrichmentReport`, and export Spec 003 public symbols in `src/standup_ai/signals/__init__.py` and `src/standup_ai/__init__.py`
-- [ ] T015 [US3] Write end-to-end integration tests with ephemeral `tmp_path` synthetic Git repositories covering all 4 evidence categories, multi-agent de-duplication, disabled/missing-git/non-Git/remote-less degradation (never emitting `applied_validated`), secret redaction on Git text, allowlist-only workspace scoping, and the 10-workspace `< 3.0s` Windows performance benchmark in `tests/integration/test_signals_pipeline.py`
+- [X] T013 [US3] Harden per-workspace and source-level degradation in `src/standup_ai/signals/local_git.py` so disabled config, missing `git` executable, non-Git directories, corrupted metadata, unborn/detached HEAD, missing remotes, and subprocess timeouts never raise unhandled exceptions and always populate `OptionalSourceResult.status` and non-empty `OptionalSourceResult.skip_reason` per `data-model.md`
+- [X] T014 [US3] Implement `enrich_sessions()` orchestrator in `src/standup_ai/signals/pipeline.py` wiring Spec 002 `PrivacyPipelineResult`, optional `inspect_local_git_workspaces()`, `classify_session_evidence()`, ticket matching, `deduplicate_work_items()`, and `ExternalMergeSignal` inputs into `EnrichmentReport`, and export Spec 003 public symbols in `src/standup_ai/signals/__init__.py` and `src/standup_ai/__init__.py`
+- [X] T015 [US3] Write end-to-end integration tests with ephemeral `tmp_path` synthetic Git repositories covering all 4 evidence categories, multi-agent de-duplication, disabled/missing-git/non-Git/remote-less degradation (never emitting `applied_validated`), secret redaction on Git text, allowlist-only workspace scoping, and the 10-workspace `< 3.0s` Windows performance benchmark in `tests/integration/test_signals_pipeline.py`
 
 **Checkpoint**: All three user stories and the end-to-end pipeline are complete and independently verified.
 
@@ -112,8 +112,8 @@ description: "Actionable, dependency-ordered task list for Spec 003: Local Git I
 
 **Purpose**: Final documentation alignment and full-suite regression validation.
 
-- [ ] T016 [P] Update Spec 003 status in `docs/specs-roadmap.md` and append a concise milestone entry in `docs/logbook.md`
-- [ ] T017 Run quickstart validation commands from `specs/003-local-git-and-deterministic-signals/quickstart.md` and full test suite (`pytest -q`) to confirm Specs 001 + 002 + 003 pass cleanly
+- [X] T016 [P] Update Spec 003 status in `docs/specs-roadmap.md` and append a concise milestone entry in `docs/logbook.md`
+- [X] T017 Run quickstart validation commands from `specs/003-local-git-and-deterministic-signals/quickstart.md` and full test suite (`pytest -q`) to confirm Specs 001 + 002 + 003 pass cleanly
 
 ---
 
@@ -166,3 +166,18 @@ Task: "T008 [US1] Implement classify_session_evidence() in src/standup_ai/signal
 3. Phase 4 (US2) → Ticket extraction + multi-agent/commit de-duplication into `WorkItem`s.
 4. Phase 5 (US3) → Graceful degradation hardening + `enrich_sessions()` pipeline + ephemeral-repo integration & 10-workspace benchmark.
 5. Phase 6 (Polish) → Roadmap/logbook updates + full `pytest -q` regression check.
+
+## Phase 7: Convergence
+
+- [X] T018 Redact all Git-derived branch and path metadata, including `remote_default_branch`, `uncommitted_files`, and `GitCommitInfo.changed_files`, before returning snapshots; add secret-redaction regression tests per FR-013 (partial)
+- [X] T019 Match merged commits only against session-specific edited files, branch, or prompt ticket keys; add a regression test proving an unrelated merged ticket cannot validate session edits per FR-006 (partial)
+- [X] T020 Filter in-window commits by author timestamp without pruning them first by committer-date `--since`/`--until`; add author/committer boundary tests per FR-004 and FR-011 (partial)
+
+## Phase 8: Convergence
+
+- [X] T021 Require branch, commit SHA, or ticket correlation before an external merged signal validates session work; treat workspace path only as scope and add a regression test per FR-012 (contradicts)
+- [X] T022 Redact or withhold remaining Git-derived paths and commit identity fields before exposing snapshots downstream; add synthetic secret-redaction tests per FR-013 (partial)
+
+## Phase 9: Convergence
+
+- [X] T023 Filter `session.events` to `privacy_result.time_window` when assembling `prompt` for `match_session_ticket()` in `src/standup_ai/signals/pipeline.py` and add a multi-day regression test verifying out-of-window user messages do not contribute ticket keys per FR-008, FR-011, US2/AC4 (partial)
