@@ -1,0 +1,4 @@
+workspace:
+  path: C:\workspace\copilot demo
+repository: sample/repository
+branch: feature/greeting

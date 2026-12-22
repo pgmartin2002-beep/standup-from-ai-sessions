@@ -1,0 +1,1 @@
+"""Synthetic Copilot CLI fixtures."""
