@@ -39,6 +39,8 @@ class WarningCode(str, Enum):
     FALLBACK_WINDOW_USED = "fallback_window_used"
     HOLIDAY_LOOKBACK_EXCEEDED = "holiday_lookback_exceeded"
     INVALID_STATE_FILE = "invalid_state_file"
+    INVALID_CONFIG_FILE = "invalid_config_file"
+    SECRET_REJECTED_IN_CONFIG = "secret_rejected_in_config"
 
 
 def _default_timezone() -> str:

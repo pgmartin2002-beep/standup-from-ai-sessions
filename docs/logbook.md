@@ -66,3 +66,12 @@ Append-only engineering log recording meaningful milestones, decisions, and Spec
   - Roadmap/intent: only merged work counts as "applied & validated"; tightened inputs for 003–006.
   - Spec 001: the default window now ends just before today, so weekend and holiday work is kept (spec, code and tests).
 - **Next:** Review with both teammates, then start Spec 002.
+
+## 2026-12-22 — Spec 002 implementation
+- **Agent / Contributor:** GitHub Copilot CLI
+- **Branch / Spec:** `002-workspace-privacy-and-redaction` / `specs/002-workspace-privacy-and-redaction`
+- **Done:**
+  - Implemented workspace discovery and fail-closed allowlist/denylist filtering before transcript parsing, local config persistence, secret redaction, compaction, and the end-to-end privacy pipeline.
+  - Added synthetic privacy fixtures and unit/integration coverage; full test suite passes (50 tests).
+  - Updated the roadmap status; implementation is pending review and merge.
+- **Next:** Review the implementation and merge through the normal PR process.

@@ -1,10 +1,10 @@
 """Persistence for the last-generated timestamp only."""
 
 import json
-import os
 from datetime import datetime, timezone
 from pathlib import Path
 
+from standup_ai.config import default_config_dir
 from standup_ai.models import IngestionWarning, WarningCode
 
 
@@ -13,15 +13,7 @@ def _default_state_path(
     env: dict[str, str] | None = None,
     home: Path | None = None,
 ) -> Path:
-    platform_name = platform_name or os.name
-    values = os.environ if env is None else env
-    user_home = home or Path.home()
-    if platform_name == "nt":
-        appdata = values.get("APPDATA")
-        root = Path(appdata) if appdata else user_home / "AppData" / "Roaming"
-    else:
-        root = Path(values.get("XDG_CONFIG_HOME", user_home / ".config"))
-    return root / "standup-from-ai-sessions" / "state.json"
+    return default_config_dir(platform_name, env, home) / "state.json"
 
 
 def load_last_generated_at(
