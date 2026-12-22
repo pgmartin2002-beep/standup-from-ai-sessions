@@ -146,11 +146,11 @@ Before calling the LLM, the app extracts deterministic signals locally from sess
 - **Calendar/Teams admin consent:** Microsoft Graph scopes may require tenant admin approval, which can break the <5 minute setup. Mitigation: these sources stay optional and the app works fully without them.
 
 ## Open Decisions (Tracked as ADRs)
-1. **Packaging / UI shell for Windows v1:** Proposed in [`docs/adr/001-windows-packaging-and-ui.md`](adr/001-windows-packaging-and-ui.md) (local CLI + `127.0.0.1` web UI; runtime Node.js/TS vs. Python to confirm in review).
-2. **Default LLM provider:** Proposed in [`docs/adr/002-llm-provider-strategy.md`](adr/002-llm-provider-strategy.md) (selectable provider adapter: authenticated agent CLI like Copilot CLI / Claude Code, direct API key, or local Ollama).
-3. **Auth for optional integrations:** Proposed in [`docs/adr/003-integration-authentication.md`](adr/003-integration-authentication.md) (official & simplest per source: local Git no-auth, `gh`/PAT for GitHub, API Token for Jira, OAuth 2.0 for Calendar).
-4. **Company policy alignment:** Proposed in [`docs/adr/004-company-policy-and-session-privacy.md`](adr/004-company-policy-and-session-privacy.md) (company-approved LLM provider + local allowlist, compaction, secret redaction, and mandatory preview).
-5. **First calendar provider for v1:** Outlook 365 (Microsoft Graph) vs. Google Calendar. Pending ADR; Outlook 365 fits a Teams-based company and paves the way for the v2 Teams integration.
+1. **Packaging / UI shell for Windows v1:** Accepted in [`docs/adr/001-windows-packaging-and-ui.md`](adr/001-windows-packaging-and-ui.md) (Python local CLI + FastAPI `127.0.0.1` server + lightweight static HTML/Vanilla JS UI).
+2. **Default LLM provider:** Accepted in [`docs/adr/002-llm-provider-strategy.md`](adr/002-llm-provider-strategy.md) (selectable provider adapter: authenticated agent CLI like Copilot CLI / Claude Code, direct API key, or local Ollama).
+3. **Auth for optional integrations:** Accepted in [`docs/adr/003-integration-authentication.md`](adr/003-integration-authentication.md) (official & simplest per source: local Git no-auth, `gh`/PAT for GitHub, API Token for Jira, OAuth 2.0 for Calendar).
+4. **Company policy alignment:** Accepted in [`docs/adr/004-company-policy-and-session-privacy.md`](adr/004-company-policy-and-session-privacy.md) (company-approved LLM provider + local allowlist, compaction, secret redaction, and mandatory preview).
+5. **Calendar providers (Outlook 365 vs. Google Calendar):** Pending ADR-005. Because Microsoft Graph (Outlook 365 / Teams) and Google Calendar have fundamentally different auth, APIs, and tenant-consent requirements, they will be implemented as **two separate optional plugins/specs**; Outlook 365 depends on validating Microsoft Graph / Teams access first.
 
 ## Repository
 - **Name:** `standup-from-ai-sessions`

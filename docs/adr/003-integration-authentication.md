@@ -1,6 +1,6 @@
 # ADR-003: Authentication Strategy for Optional Integrations
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-21
 - **Owners:** @seirg, @pgmartin2002-beep
 

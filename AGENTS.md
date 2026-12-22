@@ -12,6 +12,9 @@ Instructions for AI coding agents (Claude Code, GitHub Copilot CLI, etc.) workin
 4. **Tests & fixtures:**
    - Every spec implementation must include automated tests in `tests/` covering its acceptance criteria and edge cases.
    - Use only anonymized synthetic data in `tests/fixtures/`—never commit real user session logs, tokens, or company-internal documents.
+5. **Project logbook (`docs/logbook.md`):**
+   - Check the latest entries in `docs/logbook.md` when starting work to stay aligned with teammates and other agents.
+   - Append a concise entry to `docs/logbook.md` after completing meaningful milestones (ADR decisions, Spec Kit phases, feature implementations, or roadmap changes)—do not log trivial micro-edits.
 
 ## Non-Negotiable Principles
 - **Private by default:** Workspace allowlist first; redact secrets locally before any LLM call; always show a preview before generating.

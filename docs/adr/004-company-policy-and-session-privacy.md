@@ -1,6 +1,6 @@
 # ADR-004: Company Policy Alignment and Session Privacy
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-21
 - **Owners:** @seirg, @pgmartin2002-beep
 

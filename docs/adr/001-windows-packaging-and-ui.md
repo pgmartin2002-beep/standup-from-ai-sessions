@@ -1,7 +1,7 @@
 # ADR-001: Windows-First Packaging and Local Web UI
 
-- **Status:** Proposed
-- **Date:** 2026-12-21
+- **Status:** Accepted
+- **Date:** 2026-12-22
 - **Owners:** @seirg, @pgmartin2002-beep
 
 ## Context
@@ -24,12 +24,13 @@ From `docs/intent.md`, v1 must:
    - *Cons:* Cannot directly read `%USERPROFILE%\.claude\` or `%USERPROFILE%\.copilot\` without a separate local native host.
 
 ## Decision
-Use a **local CLI + `127.0.0.1` Web UI** for v1:
-- Running one command starts a local-only HTTP server bound strictly to `127.0.0.1` (random or configurable port) and opens the default browser.
-- All file reading, compaction, secret redaction, and Git inspection happen in the local backend.
-- **Runtime choice to confirm during PR review:** Node.js/TypeScript (`npx`) vs. Python (`uvx`/`pip`).
+Use a **Python local CLI + `127.0.0.1` Web UI (FastAPI + lightweight static HTML/Vanilla JS)** for v1:
+- Running one command (`uvx` / `pipx` / `pip` installable CLI) starts a local-only HTTP server bound strictly to `127.0.0.1` (random or configurable port) and opens the default browser.
+- All file reading, SQLite inspection (`sqlite3` stdlib), OS credential storage (`keyring` with Windows Credential Manager), compaction, secret redaction, and Git inspection happen in the local Python backend with zero native C++ build steps on Windows.
+- The frontend is served as lightweight static HTML/CSS/Vanilla JS directly from FastAPI—no Node.js runtime or frontend bundler required.
 
 ## Consequences
-- Meets the <5 minute install goal on Windows with minimal friction.
+- Meets the <5 minute install goal on Windows with zero native compilation friction (`sqlite3` stdlib + `keyring`).
+- Single runtime (Python) for CLI, backend, tests (`pytest`), and serving the UI.
 - Leaves the door open to wrap the same web UI in Tauri/Electron post-v1 if users ever want a standalone desktop binary.
-- All v1 specs (`specs/`) will target a clean local HTTP API + lightweight frontend.
+- All v1 specs (`specs/`) will target a clean Python package + local FastAPI HTTP API + lightweight static frontend.

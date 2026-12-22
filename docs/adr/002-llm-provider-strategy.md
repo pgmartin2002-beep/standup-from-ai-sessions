@@ -1,6 +1,6 @@
 # ADR-002: Selectable LLM Provider Strategy
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-21
 - **Owners:** @seirg, @pgmartin2002-beep
 

@@ -1,0 +1,50 @@
+# Project Logbook (`standup-from-ai-sessions`)
+
+Append-only engineering log recording meaningful milestones, decisions, and Spec Kit progress across contributors and AI agents (GitHub Copilot CLI, Claude Code).
+
+## Rules for Contributors & Agents
+- **Append at the bottom** (chronological order).
+- **Log milestones, not micro-edits:** record completed Spec Kit phases (`specify`, `plan`, `tasks`, `implement`, `converge`), ADR decisions, roadmap changes, or notable blockers/resolutions.
+- **Keep entries short** (3–5 bullets max) so any teammate or agent can catch up in seconds.
+- **Never include secrets, tokens, or real user session data.**
+
+### Entry Format
+```markdown
+## YYYY-MM-DD — <Short milestone title>
+- **Agent / Contributor:** <e.g., Copilot CLI / Claude Code / @handle>
+- **Branch / Spec:** `<branch-name>` (and `specs/NNN-...` if applicable)
+- **Done:** <concise summary of what changed or was decided>
+- **Next:** <clear next step or open blocker>
+```
+
+---
+
+## 2026-12-21 — Intent, SDD structure, and Spec Kit initialization
+- **Agent / Contributor:** Team + AI agents
+- **Branch / Spec:** `docs/intent-and-sdd-structure`
+- **Done:**
+  - Added consolidated `docs/intent.md`, `AGENTS.md`, and base SDD folders (`docs/adr/`, `src/`, `tests/fixtures/`).
+  - Initialized GitHub Spec Kit (`.specify/` and `.github/skills/speckit-*`).
+  - Drafted proposed ADRs `001`–`004` (Windows packaging/UI, LLM provider strategy, integration auth, company policy & privacy).
+  - Ratified `.specify/memory/constitution.md` v1.0.0 via `/speckit-constitution` (PR `#2`).
+- **Next:** Define the V1 spec breakdown and accept ADRs `001`–`004`.
+
+## 2026-12-22 — V1 Specs Roadmap, Project Logbook, and ADRs 001–004 Accepted
+- **Agent / Contributor:** Copilot CLI
+- **Branch / Spec:** `docs/intent-and-sdd-structure`
+- **Done:**
+  - Accepted ADRs `001`–`004` and confirmed **Python + FastAPI + lightweight static HTML/Vanilla JS UI** in `docs/adr/001-windows-packaging-and-ui.md`.
+  - Created `docs/specs-roadmap.md` splitting V1 into 11 focused, single-responsibility specs (`001`–`011`, including separate specs for Outlook 365 and Google Calendar) with draft `/speckit-specify` inputs (keeping `specs/` clean so `create-new-feature.ps1` manages numbering).
+  - Updated `docs/intent.md` to reflect accepted ADRs `001`–`004` and separate calendar specs.
+  - Created `docs/logbook.md`, updated `AGENTS.md`, and added `CLAUDE.md` pointing to `AGENTS.md` so both Copilot CLI and Claude Code read recent entries on start and log completed milestones.
+- **Next:** Commit docs/ADR updates and run `/speckit-specify` for `001-session-readers-and-time-window`.
+
+## 2026-12-22 — Spec 001 (`session-readers-and-time-window`) created
+- **Agent / Contributor:** Copilot CLI
+- **Branch / Spec:** `docs/intent-and-sdd-structure` / `specs/001-session-readers-and-time-window`
+- **Done:**
+  - Ran `/speckit-specify` for `001-session-readers-and-time-window`: generated `specs/001-session-readers-and-time-window/spec.md`, persisted `.specify/feature.json`, and validated all 16 items in `checklists/requirements.md`.
+  - Ran `/speckit-clarify` (3 questions resolved): fixed `previous_working_day` strictly to `00:00:00`–`23:59:59.999` (no overlap across dailies), set `events.jsonl` as primary + `session-store.db` as metadata/fallback for Copilot CLI, and preserved unknown-workspace sessions with `workspace_path = None` + warning so Spec 002 can exclude them by default and surface omitted paths to the user.
+  - Ran `/speckit-plan`: generated `plan.md`, `research.md`, `data-model.md`, `contracts/ingestion-api.md`, and `quickstart.md` targeting Python `>=3.11` (`src/standup_ai/`, stdlib `dataclasses`/`sqlite3`/`zoneinfo` + `PyYAML` + `tzdata`, zero native C++ build on Windows); Constitution Check passed pre- and post-design (Principles I–VII).
+  - Ran `/speckit-tasks`: generated `specs/001-session-readers-and-time-window/tasks.md` (30 tasks across 7 phases covering Setup, Foundational, US1–US4, synthetic fixtures, and `< 3s` 100-file benchmark).
+- **Next:** Commit docs + Spec 001 design artifacts, optionally run `/speckit-analyze`, then start a fresh session for `/speckit-implement`.
