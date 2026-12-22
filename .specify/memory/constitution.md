@@ -51,12 +51,12 @@ not LLM guesswork.
 ### IV. Local AI Sessions as Core, Everything Else Optional
 
 - Reading Claude Code and GitHub Copilot CLI transcripts is the only required source in v1.
-- Local Git, GitHub, Jira and one calendar provider are optional plugins. When one is missing
-  or fails, the draft MUST still be produced and the UI MUST say which source was skipped and
-  why.
+- Local Git, GitHub, Jira, Outlook 365 Calendar and Google Calendar are optional plugins. When
+  one is missing or fails, the draft MUST still be produced and the UI MUST say which source was
+  skipped and why.
 - Each integration MUST use its official and simplest auth path: none for local Git, `gh` or
-  PAT for GitHub, API token for Jira, OAuth 2.0 (device code or PKCE on `127.0.0.1`) for the
-  calendar (ADR-003).
+  PAT for GitHub, API token for Jira, OAuth 2.0 (device code or PKCE on `127.0.0.1`) for each
+  calendar (ADR-003, ADR-005).
 - Transcript parsers MUST be versioned per agent; unknown formats or fields MUST be skipped with
   a visible warning instead of failing the whole run.
 
@@ -107,12 +107,12 @@ Rationale: tests are what make AI-generated code trustworthy, and the repository
 - Strictly a personal productivity tool. Productivity metrics, management dashboards and team
   monitoring are out of scope.
 - Primary v1 user: a developer who uses Claude Code and/or GitHub Copilot CLI.
-- Default time window is the previous working day, computed from configurable working days,
-  timezone and holidays, with manual overrides (24h, 48h, 72h, since last generated standup).
-  v1 stores only the timestamp of the last generation, not its content.
-- v1 scope: Windows; Claude Code and Copilot CLI sessions; one calendar provider. macOS/Linux
-  packaging, IDE agents, a second calendar, Microsoft Teams ad-hoc calls and standup coaching
-  (v2 priority), standup history and direct posting are post-v1.
+- Default time window runs from the start of the previous working day until just before today,
+  computed from configurable working days, timezone and holidays, with manual
+  overrides (24h, 48h, 72h, since last generated standup). v1 stores only the timestamp of the last generation, not its content.
+- v1 scope: Windows; Claude Code and Copilot CLI sessions; Outlook 365 and Google Calendar as
+  two independent optional sources. macOS/Linux packaging, IDE agents, Microsoft Teams ad-hoc
+  calls and standup coaching (v2 priority), standup history and direct posting are post-v1.
 - Open source under the MIT license, public on GitHub.
 
 ## Development Workflow & Quality Gates
@@ -134,4 +134,4 @@ Rationale: tests are what make AI-generated code trustworthy, and the repository
   section or materially expanding guidance, PATCH for clarifications and wording.
 - Reviewers MUST check compliance with this constitution on every pull request.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-21 | **Last Amended**: 2026-12-21
+**Version**: 1.1.0 | **Ratified**: 2026-12-21 | **Last Amended**: 2026-12-22

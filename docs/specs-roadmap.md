@@ -14,19 +14,20 @@ Run the full Spec Kit cycle for **one spec at a time** before starting the next:
 
 ### ADR Prerequisites
 - **ADRs `001`–`004`:** Accepted (`Python` + `FastAPI` + lightweight static HTML/JS UI confirmed in ADR-001). Ready to start Spec 001.
-- **Before `/speckit-plan` on Spec 011:** Create and accept ADR-005 to choose the single calendar provider for v1; the other one moves to post-v1 (constitution: one calendar provider in v1) (Outlook 365 via Microsoft Graph depends on validating Teams/Graph tenant access; Google Calendar is a separate optional plugin with its own OAuth flow).
+- **Before `/speckit-plan` on Spec 011 or 012:** Accept ADR-005 (proposed). Outlook 365 and Google Calendar both ship in v1 as two independent specs, because their sign-in, API and consent rules differ.
 
 ### Delivery Order
 1. **Thin end-to-end version first (001–006):** real sessions in, editable draft out, with one LLM provider (the user's authenticated agent CLI). Direct API key and Ollama adapters come after this works.
 2. **Then make it installable and easy to try (007–008):** demo mode, packaging, and README.
-3. **Then optional sources (009–011):** GitHub, Jira, one calendar. The app is complete without them.
+3. **Then optional sources (009–012):** GitHub, Jira, Outlook 365 Calendar, Google Calendar. The app is complete without them.
 
 Spec 004 has no dependencies, so it can be developed in parallel with 001–002.
 
 ### Cross-Cutting Acceptance Criteria
 - **Speed:** a run on a realistic set of sessions completes in under 30 seconds, including the LLM call. Specs 004 and 006 must measure it.
 - **Shared source contract:** Spec 003 defines the plugin contract that local Git, GitHub, Jira and calendar implement (results, status, skip reason), so later sources plug in without changing 005 or 006.
-- **Shared credential storage:** Spec 004 introduces the OS credential store wrapper (needed for direct API keys); 009–011 reuse it.
+- **Shared credential storage:** Spec 004 introduces the OS credential store wrapper (needed for direct API keys); 009–012 reuse it.
+- **Shared Microsoft Graph connection:** Spec 011 builds sign-in, token storage and consent status as a reusable module. The post-v1 Teams source reuses it and only adds its own permission.
 
 ---
 
@@ -44,7 +45,8 @@ Spec 004 has no dependencies, so it can be developed in parallel with 001–002.
 | 008 | `packaging-and-release` | One-command Windows install, README, CI and clean-machine verification | 006, 007 | Pending |
 | 009 | `optional-github-integration` | Optional GitHub source (pushed commits, PRs, pending reviews) via `gh` or PAT | 003, 006 | Pending |
 | 010 | `optional-jira-integration` | Optional Jira source (tickets moved/assigned/blocked) via API Token + OS credential storage | 003, 006 | Pending |
-| 011 | `optional-<provider>-calendar-integration` | One optional calendar source, Outlook 365 or Google Calendar, chosen in ADR-005 | 005, 006 | Pending |
+| 011 | `optional-outlook-calendar-integration` | Optional Outlook 365 calendar source + reusable Microsoft Graph connection | 005, 006, ADR-005 | Pending |
+| 012 | `optional-google-calendar-integration` | Optional Google Calendar source with its own OAuth 2.0 flow | 005, 006, ADR-005 | Pending |
 
 Post-v1 work is listed at the end of this document.
 
@@ -154,26 +156,28 @@ Add an optional Jira data source plugin that enriches the standup within the act
 
 ---
 
-### 011 (option A) — `optional-outlook-calendar-integration`
-**Only one of options A and B ships in v1; ADR-005 decides. The other moves to post-v1.**
+### 011 — `optional-outlook-calendar-integration`
+**Relation to Teams:** this spec does not need the Teams integration. Both use Microsoft Graph and can share the sign-in, but the calendar needs only the per-user permission `Calendars.ReadBasic`, so it is the simpler first step and Teams builds on it.
 
-**Goal:** Optionally enrich "Planned today" (and relevant yesterday context) with Outlook 365 meetings via Microsoft Graph (contingent on validating Microsoft Graph / Teams tenant access).
+**Check before planning (ADR-005):** in organizations that use Microsoft's default consent policy, users cannot approve calendar (or chat) permissions themselves, so an administrator must approve the app once. Check this in a real tenant before planning. Personal Microsoft accounts are supported by the calendar API.
+
+**Goal:** Optionally enrich "Planned today" (and relevant yesterday context) with Outlook 365 meetings via Microsoft Graph (contingent on calendar consent in the user's tenant, not on Teams).
 
 **Draft `/speckit-specify` input:**
 ```text
-Add an optional Outlook 365 Calendar data source plugin using Microsoft Graph and official OAuth 2.0 authentication (Device Code Flow or PKCE with 127.0.0.1 redirect), storing tokens strictly in the OS credential store. Fetch the user's meetings for today (to enrich "Planned today" with key commitments) and the previous working day (as optional context), filtering out declined or all-day noise events where appropriate and keeping private/personal event titles safe by default. Provide a clear connect/disconnect and permission-status experience in the local UI. Follow graceful degradation: if Outlook 365 is not configured, if tenant admin consent blocks Microsoft Graph scopes, or if the OAuth token expires, continue generating the standup without Outlook calendar data and explain clearly why the source was skipped.
+Add an optional Outlook 365 Calendar data source plugin using Microsoft Graph and official OAuth 2.0 authentication (Device Code Flow or PKCE with 127.0.0.1 redirect), storing tokens strictly in the OS credential store. Fetch the user's meetings for today (to enrich "Planned today" with key commitments) and the previous working day (as optional context), filtering out declined or all-day noise events where appropriate and keeping private/personal event titles safe by default. Request only the least-privileged calendar permission. Keep the Microsoft Graph connection (sign-in, token refresh, consent status) separate from the calendar logic so a later Teams source can reuse it. Provide a clear connect/disconnect and permission-status experience in the local UI, including what to ask an administrator when approval is required. Follow graceful degradation: if Outlook 365 is not configured, if tenant admin consent blocks Microsoft Graph scopes, or if the OAuth token expires, continue generating the standup without Outlook calendar data and explain clearly why the source was skipped.
 ```
 
 ---
 
-### 011 (option B) — `optional-google-calendar-integration`
-**ADR-005 must weigh this:** while a Google OAuth app is in testing status it is limited to 100 test users and their authorization expires after 7 days; leaving testing with calendar scopes shows an "unverified app" warning until Google verifies the app.
+### 012 — `optional-google-calendar-integration`
+**Check before planning (ADR-005):** while a Google OAuth app is in testing status it is limited to 100 test users and their authorization expires after 7 days; leaving testing with calendar scopes shows an "unverified app" warning until Google verifies the app.
 
 **Goal:** Optionally enrich "Planned today" (and relevant yesterday context) with Google Calendar meetings as an independent optional plugin.
 
 **Draft `/speckit-specify` input:**
 ```text
-Add an optional Google Calendar data source plugin using the Google Calendar API and official OAuth 2.0 PKCE authentication with a localhost (127.0.0.1) redirect, storing tokens strictly in the OS credential store. Fetch the user's meetings for today (to enrich "Planned today" with key commitments) and the previous working day (as optional context), filtering out declined or all-day noise events where appropriate and keeping private/personal event titles safe by default. Provide a clear connect/disconnect and setup guide in the local UI. Follow graceful degradation: if Google Calendar is not configured, unreachable, or has an expired/revoked OAuth token, continue generating the standup without Google Calendar data and explain clearly why the source was skipped.
+Add an optional Google Calendar data source plugin using the Google Calendar API and official OAuth 2.0 PKCE authentication with a localhost (127.0.0.1) redirect, storing tokens strictly in the OS credential store. Fetch the user's meetings for today (to enrich "Planned today" with key commitments) and the previous working day (as optional context), filtering out declined or all-day noise events where appropriate and keeping private/personal event titles safe by default. Provide a clear connect/disconnect and setup guide in the local UI. If the same meeting also comes from another connected calendar, show it once. Follow graceful degradation: if Google Calendar is not configured, unreachable, or has an expired/revoked OAuth token, continue generating the standup without Google Calendar data and explain clearly why the source was skipped.
 ```
 
 ---
@@ -184,8 +188,7 @@ Not to be specified until v1 ships. Listed in priority order.
 
 | Target Spec Name | Scope | To validate first |
 |---|---|---|
-| `teams-unscheduled-calls` | Detect the user's ad-hoc Teams calls that were not in the calendar, ask what each was about, and suggest a line only if the user confirms | Microsoft Graph call records have no delegated (per-user) permission, only the tenant-wide application permission `CallRecords.Read.All`. Check whether "call ended" system messages in the user's chats (duration, participants) are readable with user consent and cover one-to-one calls |
+| `teams-unscheduled-calls` | Detect the user's ad-hoc Teams calls that were not in the calendar, ask what each was about, and suggest a line only if the user confirms | Microsoft Graph call records have no delegated (per-user) permission, only the tenant-wide application permission `CallRecords.Read.All`. Check whether "call ended" system messages in the user's chats (duration, participants) cover one-to-one calls when read with the delegated permission `Chat.Read`, which also needs administrator approval under Microsoft's default consent policy. Reuses the Microsoft Graph connection from Spec 011 |
 | `standup-coaching` | Point out gaps or vague items in the draft and ask questions to improve it | Depends on real use of v1 drafts |
-| Second calendar provider | The option not chosen in ADR-005 | Same consent questions as the first |
 
 Other post-v1 items (macOS/Linux packaging, IDE agents, history, templates, opt-in posting) stay in `docs/intent.md`.

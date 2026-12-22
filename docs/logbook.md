@@ -67,6 +67,14 @@ Append-only engineering log recording meaningful milestones, decisions, and Spec
   - Spec 001: the default window now ends just before today, so weekend and holiday work is kept (spec, code and tests).
 - **Next:** Review with both teammates, then start Spec 002.
 
+## 2026-12-22 — Outlook and Google Calendar as separate specs
+- **Agent / Contributor:** Claude Code
+- **Branch / Spec:** `docs/calendar-specs-split`
+- **Done:**
+  - Roadmap: Outlook 365 (011) and Google Calendar (012) are independent specs again, and both ship in v1. Proposed ADR-005 and amended the constitution to v1.1.0.
+  - Outlook does not depend on Teams: 011 builds the Microsoft Graph connection that the post-v1 Teams source reuses. Documented the administrator approval both may need.
+- **Next:** Test calendar consent in a real tenant, then accept ADR-005.
+
 ## 2026-12-22 — Spec 002 implementation
 - **Agent / Contributor:** GitHub Copilot CLI
 - **Branch / Spec:** `002-workspace-privacy-and-redaction` / `specs/002-workspace-privacy-and-redaction`
