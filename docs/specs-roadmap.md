@@ -67,6 +67,7 @@ Read local AI coding session transcripts from Claude Code (%USERPROFILE%\.claude
 
 ### 002 — `workspace-privacy-and-redaction`
 **Goal:** Enforce the "Private by default" principle locally before any data reaches an LLM or UI preview.
+**Status:** Implementation complete; pending review on `002-workspace-privacy-and-redaction` (2026-12-22).
 
 **Draft `/speckit-specify` input:**
 ```text
