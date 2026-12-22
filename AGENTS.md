@@ -17,6 +17,9 @@ Instructions for AI coding agents (Claude Code, GitHub Copilot CLI, etc.) workin
 5. **Project logbook (`docs/logbook.md`):**
    - Check the latest entries in `docs/logbook.md` when starting work to stay aligned with teammates and other agents.
    - Append a concise entry to `docs/logbook.md` after completing meaningful milestones (ADR decisions, Spec Kit phases, feature implementations, or roadmap changes)—do not log trivial micro-edits.
+6. **Git workflow (branches & PRs):**
+   - Always make changes on a dedicated branch, push that branch to `origin`, and open a Pull Request to merge into `main`.
+   - **Never push directly to `main`.**
 
 ## Non-Negotiable Principles
 - **Private by default:** Workspace allowlist first; redact secrets locally before any LLM call; always show a preview before generating.
