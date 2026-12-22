@@ -56,17 +56,28 @@ def read_jsonl(path: Path, agent: AgentType) -> tuple[list[tuple[int, dict]], li
     records: list[tuple[int, dict]] = []
     warnings: list[IngestionWarning] = []
     try:
-        with path.open("r", encoding="utf-8") as handle:
+        with path.open("rb") as handle:
             for line_number, raw_line in enumerate(handle, 1):
                 if not raw_line.strip():
                     continue
                 try:
-                    value = json.loads(raw_line)
+                    value = json.loads(raw_line.decode("utf-8"))
                 except json.JSONDecodeError as exc:
                     warnings.append(
                         IngestionWarning(
                             WarningCode.MALFORMED_LINE,
                             f"Malformed JSON on line {line_number}: {exc.msg}",
+                            agent,
+                            str(path),
+                            line_number,
+                        )
+                    )
+                    continue
+                except UnicodeDecodeError as exc:
+                    warnings.append(
+                        IngestionWarning(
+                            WarningCode.MALFORMED_LINE,
+                            f"Invalid UTF-8 on line {line_number}: {exc.reason}",
                             agent,
                             str(path),
                             line_number,

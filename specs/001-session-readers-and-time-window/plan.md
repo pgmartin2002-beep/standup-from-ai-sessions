@@ -11,7 +11,7 @@ Implement the foundational Python ingestion and time-window layer (`src/standup_
 ## Technical Context
 
 **Language/Version**: Python `>=3.11` (compatible with 3.11–3.15+, per accepted ADR-001)  
-**Primary Dependencies**: Python standard library (`dataclasses`, `sqlite3`, `json`, `zoneinfo`, `pathlib`), `PyYAML>=6.0` (for `workspace.yaml`), `tzdata>=2024.1` (Windows IANA timezone support)  
+**Primary Dependencies**: Python standard library (`dataclasses`, `sqlite3`, `json`, `zoneinfo`, `pathlib`), `PyYAML>=6.0` (for `workspace.yaml`), `tzdata>=2024.1` (Windows IANA timezone support), `tzlocal>=5.0` (host timezone name, including Windows)  
 **Storage**: Read-only access to local session files (`*.jsonl`, `workspace.yaml`, `plan.md`, `session-store.db`); single lightweight local timestamp metadata file (`%APPDATA%\standup-from-ai-sessions\state.json` on Windows, `$XDG_CONFIG_HOME/standup-from-ai-sessions/state.json` on POSIX) storing only `last_generated_at`  
 **Testing**: `pytest>=8.0` with anonymized synthetic fixtures under `tests/fixtures/`  
 **Target Platform**: Windows first (backslashes, `%USERPROFILE%`, `%APPDATA%`, `COPILOT_HOME`), cross-platform POSIX compatible  

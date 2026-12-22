@@ -25,7 +25,7 @@ description: "Actionable, dependency-ordered task list for Session Readers and T
 
 **Purpose**: Initialize Python package structure, dependencies, and test layout per `plan.md`
 
-- [X] T001 Create `pyproject.toml` configured for Python `>=3.11`, `src/` package layout (`standup_ai`), runtime dependencies (`PyYAML>=6.0`, `tzdata>=2024.1`), and dev dependency (`pytest>=8.0`) in `pyproject.toml`
+- [X] T001 Create `pyproject.toml` configured for Python `>=3.11`, `src/` package layout (`standup_ai`), runtime dependencies (`PyYAML>=6.0`, `tzdata>=2024.1`, `tzlocal>=5.0`), and dev dependency (`pytest>=8.0`) in `pyproject.toml`
 - [X] T002 Create package and test directory scaffolding (`src/standup_ai/__init__.py`, `src/standup_ai/ingestion/__init__.py`, `src/standup_ai/ingestion/parsers/__init__.py`, `tests/unit/__init__.py`, `tests/integration/__init__.py`)
 - [X] T003 [P] Remove placeholder `src/.gitkeep` once package files exist in `src/standup_ai/` (leave `tests/fixtures/.gitkeep` cleanup for `T008` once synthetic fixtures are added)
 

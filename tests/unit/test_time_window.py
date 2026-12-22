@@ -3,6 +3,7 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
+from standup_ai import models
 from standup_ai.models import TimeWindowMode, WarningCode, WorkingSchedule
 from standup_ai.time_window import compute_time_window
 
@@ -76,6 +77,21 @@ def test_since_last_generated_valid_and_fallback():
     assert fallback.start.date() == date(2026, 12, 21)
     assert fallback.fallback_used
     assert warnings[0].code is WarningCode.FALLBACK_WINDOW_USED
+
+
+def test_default_schedule_uses_host_timezone(monkeypatch):
+    monkeypatch.setattr(models, "get_localzone_name", lambda: "Europe/Madrid")
+    assert WorkingSchedule().timezone == "Europe/Madrid"
+    window, _ = compute_time_window(now=datetime(2026, 12, 22, 9, tzinfo=timezone.utc))
+    assert window.start == datetime(2026, 12, 20, 23, tzinfo=timezone.utc)
+
+
+def test_default_schedule_falls_back_to_utc_when_host_timezone_is_unknown(monkeypatch):
+    def unknown():
+        raise LookupError("no timezone")
+
+    monkeypatch.setattr(models, "get_localzone_name", unknown)
+    assert WorkingSchedule().timezone == "UTC"
 
 
 def test_dst_calendar_day_windows_have_23_and_25_hours():

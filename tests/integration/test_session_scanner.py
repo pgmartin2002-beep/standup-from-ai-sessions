@@ -183,3 +183,25 @@ def test_scan_100_synthetic_sessions_under_three_seconds(tmp_path):
     elapsed = time.perf_counter() - started
     assert len(result.sessions) == 100
     assert elapsed < 3
+
+
+def test_scanner_survives_invalid_utf8_in_one_session(tmp_path):
+    claude_root = tmp_path / "claude"
+    claude_root.mkdir()
+    record = json.dumps(
+        {
+            "type": "user",
+            "timestamp": "2026-12-19T09:00:00Z",
+            "cwd": "C:\\workspace\\demo",
+            "message": {"content": "Valid work"},
+        }
+    ).encode("utf-8")
+    (claude_root / "a_damaged.jsonl").write_bytes(b"\xff\xfe\n" + record + b"\n")
+    (claude_root / "b_valid.jsonl").write_bytes(record + b"\n")
+    paths = SessionSourcePaths(claude_root, tmp_path / "missing")
+    for workspace_filter in (None, lambda workspace: workspace == "C:\\workspace\\demo"):
+        result = scan_sessions(_window(), paths, workspace_filter=workspace_filter)
+        assert len(result.sessions) == 2
+        assert [(w.code, w.line_number) for w in result.warnings] == [
+            (WarningCode.MALFORMED_LINE, 1)
+        ]
