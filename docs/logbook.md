@@ -67,6 +67,13 @@ Append-only engineering log recording meaningful milestones, decisions, and Spec
   - Spec 001: the default window now ends just before today, so weekend and holiday work is kept (spec, code and tests).
 - **Next:** Review with both teammates, then start Spec 002.
 
+## 2026-12-22 — Spec Kit workflow and roadmap status alignment
+- **Agent / Contributor:** GitHub Copilot CLI
+- **Branch / Spec:** `003-local-git-and-deterministic-signals`
+- **Done:**
+  - Added `/speckit-analyze` after `/speckit-tasks` in `AGENTS.md` and the project constitution, matching the roadmap workflow.
+  - Updated the roadmap overview to show Spec 001 as implemented and validated and Spec 002 as implementation complete, pending review.
+
 ## 2026-12-22 — Outlook and Google Calendar as separate specs
 - **Agent / Contributor:** Claude Code
 - **Branch / Spec:** `docs/calendar-specs-split`
