@@ -71,6 +71,6 @@ Append-only engineering log recording meaningful milestones, decisions, and Spec
 - **Agent / Contributor:** Claude Code
 - **Branch / Spec:** `docs/calendar-specs-split`
 - **Done:**
-  - Roadmap: Outlook 365 (011) and Google Calendar (012) are independent specs again; one ships in v1 and ADR-005 decides which.
+  - Roadmap: Outlook 365 (011) and Google Calendar (012) are independent specs again, and both ship in v1. Proposed ADR-005 and amended the constitution to v1.1.0.
   - Outlook does not depend on Teams: 011 builds the Microsoft Graph connection that the post-v1 Teams source reuses. Documented the administrator approval both may need.
-- **Next:** Test calendar consent in a real tenant, then write ADR-005.
+- **Next:** Test calendar consent in a real tenant, then accept ADR-005.
