@@ -23,7 +23,7 @@ Use the **official and simplest authentication method per integration**, with al
 - **Local Git:** No authentication required (reads local repo metadata via `git`).
 - **GitHub:** Prefer already-authenticated official `gh` CLI (`gh auth token`); allow Personal Access Token (PAT) as fallback.
 - **Jira:** Official Atlassian API Token + user email (for Cloud) or PAT (for Server/DC).
-- **Calendar (Outlook 365 or Google Calendar — one in v1):** Official OAuth 2.0 flow suited for local apps (Device Code Flow or PKCE with `127.0.0.1` redirect).
+- **Calendar (Outlook 365 and Google Calendar, both in v1 per ADR-005):** Official OAuth 2.0 flow suited for local apps (Device Code Flow or PKCE with `127.0.0.1` redirect).
 
 ## Consequences
 - Users can start in <5 minutes with AI sessions + local Git (zero auth) and enable GitHub, Jira, or Calendar incrementally.
