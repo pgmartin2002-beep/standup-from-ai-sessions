@@ -1,0 +1,1 @@
+"""Synthetic, anonymized transcript fixtures."""

@@ -6,7 +6,7 @@
 
 ## Summary
 
-Implement the foundational Python ingestion and time-window layer (`src/standup_ai/`) that discovers and reads local Claude Code and GitHub Copilot CLI session transcripts using versioned parsers, computes accurate standup time windows (defaulting to strictly `00:00:00`–`23:59:59.999` of the previous working day with timezone, working-day, holiday, and manual override support), attributes work strictly by individual event timestamp, emits structured non-fatal warnings on unknown or malformed inputs, and ships with anonymized synthetic fixtures for automated testing.
+Implement the foundational Python ingestion and time-window layer (`src/standup_ai/`) that discovers and reads local Claude Code and GitHub Copilot CLI session transcripts using versioned parsers, computes accurate standup time windows (defaulting to strictly `00:00:00`–`23:59:59.999999` of the previous working day with timezone, working-day, holiday, and manual override support), attributes work strictly by individual event timestamp, emits structured non-fatal warnings on unknown or malformed inputs, and ships with anonymized synthetic fixtures for automated testing.
 
 ## Technical Context
 

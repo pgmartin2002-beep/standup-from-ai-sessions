@@ -1,0 +1,2 @@
+- [x] Inspect the existing project
+- [ ] Add the greeting page

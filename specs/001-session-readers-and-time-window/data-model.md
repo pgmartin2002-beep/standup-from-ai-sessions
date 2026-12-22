@@ -32,6 +32,7 @@
 - `SQLITE_READ_ERROR = "sqlite_read_error"`
 - `FALLBACK_WINDOW_USED = "fallback_window_used"`
 - `HOLIDAY_LOOKBACK_EXCEEDED = "holiday_lookback_exceeded"`
+- `INVALID_STATE_FILE = "invalid_state_file"`
 
 ---
 
@@ -107,4 +108,5 @@
 1. `SessionScanResult` **1 → 1** `TimeWindow` and **1 → 0..N** `NormalizedSession` / `IngestionWarning`.
 2. Every `NormalizedSession` in `SessionScanResult.sessions` MUST have `len(events) >= 1`, and for every `event` in `events`: `time_window.start <= event.timestamp <= time_window.end`.
 3. Events with missing or unparseable timestamps are never guessed; they emit `MISSING_TIMESTAMP` and are excluded from `events`.
-4. `state.json` stores ONLY `{"last_generated_at": "<ISO-8601-UTC>"}` — never standup content or session excerpts.
+4. `state.json` stores ONLY `{"last_generated_at": "<ISO-8601-UTC>"}` — never standup content or session excerpts. If `state.json` is unreadable or malformed, `load_last_generated_at` returns `(None, IngestionWarning(code=WarningCode.INVALID_STATE_FILE, ...))`.
+5. Holiday lookback in `PREVIOUS_WORKING_DAY` mode is capped at `365` days; if exceeded, the window falls back to the previous calendar day (`00:00:00.000000`–`23:59:59.999999`) with `WarningCode.HOLIDAY_LOOKBACK_EXCEEDED`.

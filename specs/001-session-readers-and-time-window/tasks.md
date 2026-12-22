@@ -25,9 +25,9 @@ description: "Actionable, dependency-ordered task list for Session Readers and T
 
 **Purpose**: Initialize Python package structure, dependencies, and test layout per `plan.md`
 
-- [ ] T001 Create `pyproject.toml` configured for Python `>=3.11`, `src/` package layout (`standup_ai`), runtime dependencies (`PyYAML>=6.0`, `tzdata>=2024.1`), and dev dependency (`pytest>=8.0`) in `pyproject.toml`
-- [ ] T002 Create package and test directory scaffolding (`src/standup_ai/__init__.py`, `src/standup_ai/ingestion/__init__.py`, `src/standup_ai/ingestion/parsers/__init__.py`, `tests/unit/__init__.py`, `tests/integration/__init__.py`)
-- [ ] T003 [P] Remove placeholder `.gitkeep` files once real package/fixture files are added in `src/.gitkeep` and `tests/fixtures/.gitkeep`
+- [X] T001 Create `pyproject.toml` configured for Python `>=3.11`, `src/` package layout (`standup_ai`), runtime dependencies (`PyYAML>=6.0`, `tzdata>=2024.1`), and dev dependency (`pytest>=8.0`) in `pyproject.toml`
+- [X] T002 Create package and test directory scaffolding (`src/standup_ai/__init__.py`, `src/standup_ai/ingestion/__init__.py`, `src/standup_ai/ingestion/parsers/__init__.py`, `tests/unit/__init__.py`, `tests/integration/__init__.py`)
+- [X] T003 [P] Remove placeholder `src/.gitkeep` once package files exist in `src/standup_ai/` (leave `tests/fixtures/.gitkeep` cleanup for `T008` once synthetic fixtures are added)
 
 ---
 
@@ -37,10 +37,10 @@ description: "Actionable, dependency-ordered task list for Session Readers and T
 
 **⚠️ CRITICAL**: Complete this phase before starting any user story phase.
 
-- [ ] T004 Implement core enumerations (`AgentType`, `TimeWindowMode`, `EventKind`, `WarningCode`) and frozen dataclass entities in `src/standup_ai/models.py` conforming to `data-model.md` for `WorkingSchedule.working_days`, `WorkingSchedule.timezone`, `WorkingSchedule.holidays`, `TimeWindow.start`, `TimeWindow.end`, `TimeWindow.mode`, `TimeWindow.timezone`, `TimeWindow.fallback_used`, `PlanItem.text`, `PlanItem.completed`, `SessionEvent.event_id`, `SessionEvent.timestamp`, `SessionEvent.kind`, `SessionEvent.text`, `SessionEvent.tool_name`, `SessionEvent.target_paths`, `NormalizedSession.agent`, `NormalizedSession.format_version`, `NormalizedSession.session_id`, `NormalizedSession.workspace_path`, `NormalizedSession.repository`, `NormalizedSession.branch`, `NormalizedSession.summary`, `NormalizedSession.plan_items`, `NormalizedSession.source_path`, `NormalizedSession.events`, `IngestionWarning.code`, `IngestionWarning.message`, `IngestionWarning.agent`, `IngestionWarning.source_path`, `IngestionWarning.line_number`, `SessionScanResult.time_window`, `SessionScanResult.searched_paths`, `SessionScanResult.sessions`, and `SessionScanResult.warnings`
-- [ ] T005 [P] Implement Windows-first cross-platform path resolution (`SessionSourcePaths`, `resolve_default_paths`, `normalize_workspace_path`, respecting `%USERPROFILE%`, `COPILOT_HOME`, custom overrides, and drive-letter/separator normalization) in `src/standup_ai/ingestion/paths.py` per `contracts/ingestion-api.md`
-- [ ] T006 [P] Implement `SessionParser` protocol, `ParseContext`, `ParseResult`, ISO-8601 UTC timestamp parser, and safe line-by-line JSONL reader helpers in `src/standup_ai/ingestion/parsers/base.py` per `contracts/ingestion-api.md`
-- [ ] T007 Implement `ParserRegistry` supporting ordered per-agent versioned parser lookup in `src/standup_ai/ingestion/parsers/__init__.py` (depends on T004, T006)
+- [X] T004 Implement core enumerations (`AgentType`, `TimeWindowMode`, `EventKind`, `WarningCode`) and frozen dataclass entities in `src/standup_ai/models.py` conforming to `data-model.md` for `WorkingSchedule.working_days`, `WorkingSchedule.timezone`, `WorkingSchedule.holidays`, `TimeWindow.start`, `TimeWindow.end`, `TimeWindow.mode`, `TimeWindow.timezone`, `TimeWindow.fallback_used`, `PlanItem.text`, `PlanItem.completed`, `SessionEvent.event_id`, `SessionEvent.timestamp`, `SessionEvent.kind`, `SessionEvent.text`, `SessionEvent.tool_name`, `SessionEvent.target_paths`, `NormalizedSession.agent`, `NormalizedSession.format_version`, `NormalizedSession.session_id`, `NormalizedSession.workspace_path`, `NormalizedSession.repository`, `NormalizedSession.branch`, `NormalizedSession.summary`, `NormalizedSession.plan_items`, `NormalizedSession.source_path`, `NormalizedSession.events`, `IngestionWarning.code`, `IngestionWarning.message`, `IngestionWarning.agent`, `IngestionWarning.source_path`, `IngestionWarning.line_number`, `SessionScanResult.time_window`, `SessionScanResult.searched_paths`, `SessionScanResult.sessions`, and `SessionScanResult.warnings`
+- [X] T005 [P] Implement Windows-first cross-platform path resolution (`SessionSourcePaths`, `resolve_default_paths`, `normalize_workspace_path`, respecting `%USERPROFILE%`, `COPILOT_HOME`, custom overrides, and drive-letter/separator normalization) in `src/standup_ai/ingestion/paths.py` per `contracts/ingestion-api.md`
+- [X] T006 [P] Implement `SessionParser` protocol, `ParseContext`, `ParseResult`, ISO-8601 UTC timestamp parser, and safe line-by-line JSONL reader helpers in `src/standup_ai/ingestion/parsers/base.py` per `contracts/ingestion-api.md`
+- [X] T007 Implement `ParserRegistry` supporting ordered per-agent versioned parser lookup in `src/standup_ai/ingestion/parsers/__init__.py` (depends on T004, T006)
 
 **Checkpoint**: Core models, path utilities, and parser registry are ready; user stories can now proceed.
 
@@ -54,17 +54,17 @@ description: "Actionable, dependency-ordered task list for Session Readers and T
 
 ### Tests & Synthetic Fixtures for User Story 1
 
-- [ ] T008 [P] [US1] Create anonymized synthetic Claude Code v1 JSONL fixture (user prompt, assistant response, `tool_use` file edit, `tool_result`, Windows `cwd`) in `tests/fixtures/claude_code/v1/session_basic.jsonl`
-- [ ] T009 [P] [US1] Create anonymized synthetic Copilot CLI v1 session fixtures (`events.jsonl`, `workspace.yaml`, `plan.md`) in `tests/fixtures/copilot_cli/v1/session_basic/events.jsonl`, `tests/fixtures/copilot_cli/v1/session_basic/workspace.yaml`, and `tests/fixtures/copilot_cli/v1/session_basic/plan.md`
-- [ ] T010 [P] [US1] Write unit tests for path resolution (`%USERPROFILE%`, `COPILOT_HOME`, custom overrides, Windows drive-letter normalization) in `tests/unit/test_paths_and_state.py`
-- [ ] T011 [P] [US1] Write unit tests for Claude Code v1 normalization (messages, `tool_use` target paths, `cwd`, timestamps) in `tests/unit/test_claude_v1_parser.py`
-- [ ] T012 [P] [US1] Write unit tests for Copilot CLI v1 normalization (`events.jsonl` primary, `workspace.yaml`, `plan.md` checklist items, read-only `session-store.db` metadata enrichment and fallback when `events.jsonl` is absent) in `tests/unit/test_copilot_v1_parser.py`
+- [X] T008 [P] [US1] Create anonymized synthetic Claude Code v1 JSONL fixture (user prompt, assistant response, `tool_use` file edit, `tool_result`, Windows `cwd`) in `tests/fixtures/claude_code/v1/session_basic.jsonl` and remove `tests/fixtures/.gitkeep`
+- [X] T009 [P] [US1] Create anonymized synthetic Copilot CLI v1 session fixtures (`events.jsonl`, `workspace.yaml`, `plan.md`) in `tests/fixtures/copilot_cli/v1/session_basic/events.jsonl`, `tests/fixtures/copilot_cli/v1/session_basic/workspace.yaml`, and `tests/fixtures/copilot_cli/v1/session_basic/plan.md`
+- [X] T010 [P] [US1] Write unit tests for path resolution (`%USERPROFILE%`, `COPILOT_HOME`, custom overrides, Windows drive-letter normalization) in `tests/unit/test_paths_and_state.py`
+- [X] T011 [P] [US1] Write unit tests for Claude Code v1 normalization (messages, `tool_use` target paths, `cwd`, timestamps) in `tests/unit/test_claude_v1_parser.py`
+- [X] T012 [P] [US1] Create synthetic SQLite fixture generator helper (`tests/fixtures/copilot_cli/v1/make_session_store.py`) and write unit tests for Copilot CLI v1 normalization (`events.jsonl` primary, `workspace.yaml`, `plan.md` checklist items, read-only `session-store.db` metadata enrichment and fallback when `events.jsonl` is absent) in `tests/unit/test_copilot_v1_parser.py`
 
 ### Implementation for User Story 1
 
-- [ ] T013 [P] [US1] Implement `ClaudeCodeV1Parser` (`can_parse`, `parse` extracting `NormalizedSession` and `SessionEvent` fields per `data-model.md`) in `src/standup_ai/ingestion/parsers/claude_v1.py`
-- [ ] T014 [P] [US1] Implement `CopilotCliV1Parser` (`events.jsonl` primary, `workspace.yaml` via `PyYAML`, `plan.md` checklist extraction, read-only `sqlite3` URI `session-store.db` metadata enrichment and fallback) in `src/standup_ai/ingestion/parsers/copilot_v1.py`
-- [ ] T015 [US1] Register `ClaudeCodeV1Parser` and `CopilotCliV1Parser` in the default `ParserRegistry` in `src/standup_ai/ingestion/parsers/__init__.py` (depends on T013, T014)
+- [X] T013 [P] [US1] Implement `ClaudeCodeV1Parser` (`can_parse`, `parse` extracting `NormalizedSession` and `SessionEvent` fields per `data-model.md`) in `src/standup_ai/ingestion/parsers/claude_v1.py`
+- [X] T014 [P] [US1] Implement `CopilotCliV1Parser` (`events.jsonl` primary, `workspace.yaml` via `PyYAML`, `plan.md` checklist extraction, read-only `sqlite3` URI `session-store.db` metadata enrichment and fallback) in `src/standup_ai/ingestion/parsers/copilot_v1.py`
+- [X] T015 [US1] Register `ClaudeCodeV1Parser` and `CopilotCliV1Parser` in the default `ParserRegistry` in `src/standup_ai/ingestion/parsers/__init__.py` (depends on T013, T014)
 
 **Checkpoint**: Both agent parsers independently normalize synthetic v1 fixtures and pass `tests/unit/test_claude_v1_parser.py`, `tests/unit/test_copilot_v1_parser.py`, and path tests in `tests/unit/test_paths_and_state.py`.
 
@@ -72,19 +72,19 @@ description: "Actionable, dependency-ordered task list for Session Readers and T
 
 ## Phase 4: User Story 2 - Compute Standup Time Window with Working-Day Defaults and Overrides (Priority: P1)
 
-**Goal**: Compute deterministic standup time windows defaulting strictly to `00:00:00`–`23:59:59.999` of the previous working day (handling weekends, custom working days, timezone/DST, and holidays) plus `last_24h`, `last_48h`, `last_72h`, and `since_last_generated` overrides.
+**Goal**: Compute deterministic standup time windows defaulting strictly to `00:00:00`–`23:59:59.999999` of the previous working day (handling weekends, custom working days, timezone/DST, and holidays) plus `last_24h`, `last_48h`, `last_72h`, and `since_last_generated` overrides.
 
 **Independent Test**: Run `tests/unit/test_time_window.py` and state tests in `tests/unit/test_paths_and_state.py` covering weekdays, Mondays, holidays, 4-day weeks, DST spring-forward/fall-back, all overrides, and missing/corrupted `state.json` fallback.
 
 ### Tests for User Story 2
 
-- [ ] T016 [P] [US2] Write unit tests for `compute_time_window` covering weekday mornings, Monday→Friday, Friday holiday→Thursday, Mon–Thu 4-day schedule, DST 23h/25h transitions, invalid empty `working_days`, holiday lookback cap, `last_24h`/`last_48h`/`last_72h`, and `since_last_generated` (valid + fallback) in `tests/unit/test_time_window.py`
-- [ ] T017 [P] [US2] Add unit tests for `load_last_generated_at` and `save_last_generated_at` (Windows `%APPDATA%` / POSIX XDG path resolution, valid UTC ISO-8601 round-trip, missing/corrupted `state.json` warning) in `tests/unit/test_paths_and_state.py`
+- [X] T016 [P] [US2] Write unit tests for `compute_time_window` covering weekday mornings, Monday→Friday, Friday holiday→Thursday, Mon–Thu 4-day schedule, DST 23h/25h transitions, invalid empty `working_days`, 365-day holiday lookback cap (`HOLIDAY_LOOKBACK_EXCEEDED` + previous-calendar-day fallback), `last_24h`/`last_48h`/`last_72h`, and `since_last_generated` (valid + fallback) in `tests/unit/test_time_window.py`
+- [X] T017 [P] [US2] Add unit tests for `load_last_generated_at` and `save_last_generated_at` (Windows `%APPDATA%` / POSIX XDG path resolution, valid UTC ISO-8601 round-trip, missing `state.json` returning `(None, None)`, corrupted `state.json` emitting `INVALID_STATE_FILE`) in `tests/unit/test_paths_and_state.py`
 
 ### Implementation for User Story 2
 
-- [ ] T018 [P] [US2] Implement `load_last_generated_at` and `save_last_generated_at` storing only `{"last_generated_at": "<ISO-8601-UTC>"}` in `src/standup_ai/state.py` per `contracts/ingestion-api.md` and `data-model.md`
-- [ ] T019 [US2] Implement `compute_time_window` enforcing `WorkingSchedule.working_days`, `WorkingSchedule.timezone`, `WorkingSchedule.holidays`, `TimeWindow.start`, `TimeWindow.end`, `TimeWindow.mode`, `TimeWindow.timezone`, and `TimeWindow.fallback_used` constraints from `data-model.md` in `src/standup_ai/time_window.py`
+- [X] T018 [P] [US2] Implement `load_last_generated_at` and `save_last_generated_at` storing only `{"last_generated_at": "<ISO-8601-UTC>"}` and emitting `WarningCode.INVALID_STATE_FILE` on corrupted `state.json` in `src/standup_ai/state.py` per `contracts/ingestion-api.md` and `data-model.md`
+- [X] T019 [US2] Implement `compute_time_window` enforcing `WorkingSchedule.working_days`, `WorkingSchedule.timezone`, `WorkingSchedule.holidays`, 365-day `HOLIDAY_LOOKBACK_EXCEEDED` cap with previous-calendar-day fallback, `TimeWindow.start`, `TimeWindow.end` (`23:59:59.999999`), `TimeWindow.mode`, `TimeWindow.timezone`, and `TimeWindow.fallback_used` constraints from `data-model.md` in `src/standup_ai/time_window.py`
 
 **Checkpoint**: Time-window calculation and local timestamp persistence pass all unit tests deterministically.
 
@@ -98,12 +98,12 @@ description: "Actionable, dependency-ordered task list for Session Readers and T
 
 ### Tests & Synthetic Fixtures for User Story 3
 
-- [ ] T020 [P] [US3] Create multi-day and midnight-spanning synthetic fixtures for Claude Code (`tests/fixtures/claude_code/v1/session_multiday_midnight.jsonl`) and Copilot CLI (`tests/fixtures/copilot_cli/v1/session_multiday/events.jsonl`, `tests/fixtures/copilot_cli/v1/session_multiday/workspace.yaml`)
-- [ ] T021 [US3] Write integration tests in `tests/integration/test_session_scanner.py` verifying cross-agent scanning, strict per-event timestamp attribution across midnight/multi-day sessions, exclusion of zero-in-window sessions, optional `workspace_filter` hook, and diagnostic `searched_paths` on empty/missing directories
+- [X] T020 [P] [US3] Create multi-day and midnight-spanning synthetic fixtures for Claude Code (`tests/fixtures/claude_code/v1/session_multiday_midnight.jsonl`) and Copilot CLI (`tests/fixtures/copilot_cli/v1/session_multiday/events.jsonl`, `tests/fixtures/copilot_cli/v1/session_multiday/workspace.yaml`)
+- [X] T021 [US3] Write integration tests in `tests/integration/test_session_scanner.py` verifying cross-agent scanning, strict per-event timestamp attribution across midnight/multi-day sessions, exclusion of zero-in-window sessions, optional `workspace_filter` hook, and diagnostic `searched_paths` on empty/missing directories
 
 ### Implementation for User Story 3
 
-- [ ] T022 [US3] Implement `scan_sessions` in `src/standup_ai/ingestion/scanner.py` orchestrating agent directory discovery, optional `workspace_filter` short-circuiting, versioned parser dispatch, strict `time_window.start <= event.timestamp <= time_window.end` filtering (enforcing `SessionScanResult` and `NormalizedSession.events` invariants from `data-model.md`), and diagnostic `searched_paths` reporting per `contracts/ingestion-api.md`
+- [X] T022 [US3] Implement `scan_sessions` in `src/standup_ai/ingestion/scanner.py` orchestrating agent directory discovery, optional `workspace_filter` pre-read short-circuiting (via `workspace.yaml`/`session-store.db` for Copilot CLI, earliest `cwd` header line for Claude Code, and `workspace_filter(None)` with `MISSING_WORKSPACE_PATH` when undeterminable), versioned parser dispatch, strict `time_window.start <= event.timestamp <= time_window.end` filtering (enforcing `SessionScanResult` and `NormalizedSession.events` invariants from `data-model.md`), and diagnostic `searched_paths` reporting per `contracts/ingestion-api.md`
 
 **Checkpoint**: End-to-end scanning across both agents accurately attributes events by timestamp and passes integration tests.
 
@@ -117,13 +117,13 @@ description: "Actionable, dependency-ordered task list for Session Readers and T
 
 ### Tests & Synthetic Fixtures for User Story 4
 
-- [ ] T023 [P] [US4] Create synthetic edge-case fixtures: unknown format versions (`tests/fixtures/claude_code/unknown_version/session_v99.jsonl`, `tests/fixtures/copilot_cli/unknown_version/session_v99/events.jsonl`), malformed JSONL + missing timestamp + missing `cwd` (`tests/fixtures/claude_code/v1/session_malformed_and_no_cwd.jsonl`), and Copilot session missing optional companions (`tests/fixtures/copilot_cli/v1/session_no_companions/events.jsonl`)
-- [ ] T024 [P] [US4] Add unit tests covering `UNKNOWN_FORMAT_VERSION`, `MALFORMED_LINE`, `MISSING_TIMESTAMP`, `MISSING_WORKSPACE_PATH`, `MISSING_COMPANION_FILE`, `SQLITE_READ_ERROR`, and unrecognized extra fields in `tests/unit/test_claude_v1_parser.py` and `tests/unit/test_copilot_v1_parser.py`
-- [ ] T025 [US4] Add mixed-directory resilience integration test (valid + unknown-version + corrupted + missing-companion sessions in one scan) in `tests/integration/test_session_scanner.py`
+- [X] T023 [P] [US4] Create synthetic edge-case fixtures: unknown format versions (`tests/fixtures/claude_code/unknown_version/session_v99.jsonl`, `tests/fixtures/copilot_cli/unknown_version/session_v99/events.jsonl`), malformed JSONL + missing timestamp + missing `cwd` (`tests/fixtures/claude_code/v1/session_malformed_and_no_cwd.jsonl`), and Copilot session missing optional companions (`tests/fixtures/copilot_cli/v1/session_no_companions/events.jsonl`)
+- [X] T024 [P] [US4] Add unit tests covering `UNKNOWN_FORMAT_VERSION`, `MALFORMED_LINE`, `MISSING_TIMESTAMP`, `MISSING_WORKSPACE_PATH`, `MISSING_COMPANION_FILE`, `SQLITE_READ_ERROR`, and unrecognized extra fields in `tests/unit/test_claude_v1_parser.py` and `tests/unit/test_copilot_v1_parser.py`
+- [X] T025 [US4] Add mixed-directory resilience integration test (valid + unknown-version + corrupted + missing-companion sessions in one scan) in `tests/integration/test_session_scanner.py`
 
 ### Implementation for User Story 4
 
-- [ ] T026 [US4] Harden `ClaudeCodeV1Parser`, `CopilotCliV1Parser`, and `scan_sessions` to emit exact `IngestionWarning` codes (`UNKNOWN_FORMAT_VERSION`, `MALFORMED_LINE`, `MISSING_TIMESTAMP`, `MISSING_COMPANION_FILE`, `MISSING_WORKSPACE_PATH`, `SQLITE_READ_ERROR`) with `source_path` and `line_number` per `data-model.md` in `src/standup_ai/ingestion/parsers/claude_v1.py`, `src/standup_ai/ingestion/parsers/copilot_v1.py`, and `src/standup_ai/ingestion/scanner.py`
+- [X] T026 [US4] Harden `ClaudeCodeV1Parser`, `CopilotCliV1Parser`, and `scan_sessions` to emit exact `IngestionWarning` codes (`UNKNOWN_FORMAT_VERSION`, `MALFORMED_LINE`, `MISSING_TIMESTAMP`, `MISSING_COMPANION_FILE`, `MISSING_WORKSPACE_PATH`, `SQLITE_READ_ERROR`) with `source_path` and `line_number` per `data-model.md` in `src/standup_ai/ingestion/parsers/claude_v1.py`, `src/standup_ai/ingestion/parsers/copilot_v1.py`, and `src/standup_ai/ingestion/scanner.py`
 
 **Checkpoint**: All 4 user stories are complete, resilient, and independently tested.
 
@@ -133,10 +133,10 @@ description: "Actionable, dependency-ordered task list for Session Readers and T
 
 **Purpose**: Public package exports, performance verification (`SC-005`), quickstart validation, and logbook update
 
-- [ ] T027 [P] Export public Spec 001 symbols (`compute_time_window`, `WorkingSchedule`, `TimeWindowMode`, `scan_sessions`, `resolve_default_paths`, `load_last_generated_at`, `save_last_generated_at`, core models) in `src/standup_ai/__init__.py` and `src/standup_ai/ingestion/__init__.py`
-- [ ] T028 [P] Add 100-session synthetic benchmark test verifying scan + normalization completes in `< 3 seconds` (`SC-005`) in `tests/integration/test_session_scanner.py`
-- [ ] T029 Run full validation from `specs/001-session-readers-and-time-window/quickstart.md` (`python -m pip install -e ".[dev]"` and `pytest tests/ -v`) and verify zero warnings/failures
-- [ ] T030 Update `docs/specs-roadmap.md` status for Spec 001 and append completion milestone to `docs/logbook.md`
+- [X] T027 [P] Export public Spec 001 symbols (`compute_time_window`, `WorkingSchedule`, `TimeWindowMode`, `scan_sessions`, `resolve_default_paths`, `load_last_generated_at`, `save_last_generated_at`, core models) in `src/standup_ai/__init__.py` and `src/standup_ai/ingestion/__init__.py`
+- [X] T028 [P] Add 100-session synthetic benchmark test verifying scan + normalization completes in `< 3 seconds` (`SC-005`) in `tests/integration/test_session_scanner.py`
+- [X] T029 Run full validation from `specs/001-session-readers-and-time-window/quickstart.md` (`python -m pip install -e ".[dev]"` and `pytest tests/ -v`) and verify zero warnings/failures
+- [X] T030 Update `docs/specs-roadmap.md` status for Spec 001 and append completion milestone to `docs/logbook.md`
 
 ---
 

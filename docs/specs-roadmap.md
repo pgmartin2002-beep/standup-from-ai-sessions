@@ -40,6 +40,7 @@ Run the full Spec Kit cycle for **one spec at a time** before starting the next:
 
 ### 001 — `session-readers-and-time-window`
 **Goal:** Read local AI coding sessions cleanly on Windows (and cross-platform paths) and attribute events accurately to the configured standup time window.
+**Status:** Implemented and validated on `001-session-readers-and-time-window` (2026-12-22).
 
 **Draft `/speckit-specify` input:**
 ```text

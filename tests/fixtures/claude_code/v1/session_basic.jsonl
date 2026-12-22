@@ -1,0 +1,4 @@
+{"type":"user","uuid":"claude-user-1","session_id":"claude-basic","cwd":"C:\\workspace\\demo app","timestamp":"2026-12-22T09:00:00Z","message":{"role":"user","content":"Add a greeting page"}}
+{"type":"assistant","uuid":"claude-tool-1","cwd":"C:\\workspace\\demo app","timestamp":"2026-12-22T09:01:00Z","message":{"role":"assistant","content":[{"type":"tool_use","id":"tool-1","name":"Edit","input":{"file_path":"src\\greeting.py","new_string":"hello"}}]}}
+{"type":"user","uuid":"claude-result-1","timestamp":"2026-12-22T09:01:01Z","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"tool-1","content":"File updated"}]}}
+{"type":"assistant","uuid":"claude-assistant-1","timestamp":"2026-12-22T09:02:00Z","message":{"role":"assistant","content":[{"type":"text","text":"The greeting page is ready."}]}}

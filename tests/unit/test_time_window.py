@@ -1,0 +1,112 @@
+from datetime import date, datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
+
+import pytest
+
+from standup_ai.models import TimeWindowMode, WarningCode, WorkingSchedule
+from standup_ai.time_window import compute_time_window
+
+
+def test_previous_workday_weekday_monday_holiday_and_custom_schedule():
+    standard = WorkingSchedule(timezone="UTC")
+    window, warnings = compute_time_window(
+        schedule=standard, now=datetime(2026, 12, 22, 9, tzinfo=timezone.utc)
+    )
+    assert (window.start.day, window.start.hour) == (21, 0)
+    assert window.end.hour == 23 and window.end.microsecond == 999999
+    assert not warnings
+
+    monday, _ = compute_time_window(
+        schedule=standard, now=datetime(2026, 12, 21, 9, tzinfo=timezone.utc)
+    )
+    assert monday.start.date() == date(2026, 12, 18)
+    holiday, _ = compute_time_window(
+        schedule=WorkingSchedule(timezone="UTC", holidays=frozenset({date(2026, 12, 18)})),
+        now=datetime(2026, 12, 21, 9, tzinfo=timezone.utc),
+    )
+    assert holiday.start.date() == date(2026, 12, 17)
+    four_day, _ = compute_time_window(
+        schedule=WorkingSchedule(working_days=frozenset({0, 1, 2, 3}), timezone="UTC"),
+        now=datetime(2026, 12, 21, 9, tzinfo=timezone.utc),
+    )
+    assert four_day.start.date() == date(2026, 12, 17)
+
+
+@pytest.mark.parametrize(
+    ("mode", "hours"),
+    [
+        (TimeWindowMode.LAST_24H, 24),
+        (TimeWindowMode.LAST_48H, 48),
+        (TimeWindowMode.LAST_72H, 72),
+    ],
+)
+def test_relative_windows(mode, hours):
+    now = datetime(2026, 12, 22, 12, tzinfo=timezone.utc)
+    window, _ = compute_time_window(mode, WorkingSchedule(timezone="UTC"), now)
+    assert window.end == now
+    assert window.start == now - timedelta(hours=hours)
+
+
+def test_relative_window_uses_elapsed_hours_across_dst():
+    now = datetime(2026, 3, 9, 8, tzinfo=ZoneInfo("America/New_York"))
+    window, _ = compute_time_window(
+        TimeWindowMode.LAST_24H,
+        WorkingSchedule(timezone="America/New_York"),
+        now,
+    )
+    assert now.astimezone(timezone.utc) - window.start.astimezone(timezone.utc) == timedelta(hours=24)
+
+
+def test_since_last_generated_valid_and_fallback():
+    now = datetime(2026, 12, 22, 12, tzinfo=timezone.utc)
+    previous = now - timedelta(hours=8)
+    valid, warnings = compute_time_window(
+        TimeWindowMode.SINCE_LAST_GENERATED,
+        WorkingSchedule(timezone="UTC"),
+        now,
+        previous,
+    )
+    assert valid.start == previous and valid.mode is TimeWindowMode.SINCE_LAST_GENERATED
+    assert not warnings
+    fallback, warnings = compute_time_window(
+        TimeWindowMode.SINCE_LAST_GENERATED,
+        WorkingSchedule(timezone="UTC"),
+        now,
+    )
+    assert fallback.start.date() == date(2026, 12, 21)
+    assert fallback.fallback_used
+    assert warnings[0].code is WarningCode.FALLBACK_WINDOW_USED
+
+
+def test_dst_calendar_day_windows_have_23_and_25_hours():
+    spring, _ = compute_time_window(
+        schedule=WorkingSchedule(
+            working_days=frozenset(range(7)), timezone="America/New_York"
+        ),
+        now=datetime(2026, 3, 9, 12, tzinfo=timezone.utc),
+    )
+    fall, _ = compute_time_window(
+        schedule=WorkingSchedule(
+            working_days=frozenset(range(7)), timezone="America/New_York"
+        ),
+        now=datetime(2026, 11, 2, 12, tzinfo=timezone.utc),
+    )
+    assert spring.end.astimezone(timezone.utc) - spring.start.astimezone(timezone.utc) + timedelta(microseconds=1) == timedelta(hours=23)
+    assert fall.end.astimezone(timezone.utc) - fall.start.astimezone(timezone.utc) + timedelta(microseconds=1) == timedelta(hours=25)
+
+
+def test_invalid_schedule_and_holiday_cap():
+    with pytest.raises(ValueError, match="working_days"):
+        WorkingSchedule(working_days=frozenset(), timezone="UTC")
+    with pytest.raises(ValueError, match="0 through 6"):
+        WorkingSchedule(working_days=frozenset({7}), timezone="UTC")
+    with pytest.raises(ValueError, match="timezone"):
+        WorkingSchedule(timezone="Not/AZone")
+    today = date(2026, 12, 22)
+    holidays = frozenset(today - timedelta(days=offset) for offset in range(1, 366))
+    window, warnings = compute_time_window(
+        schedule=WorkingSchedule(timezone="UTC", holidays=holidays),
+        now=datetime(2026, 12, 22, 12, tzinfo=timezone.utc),
+    )
+    assert window.start.date() == today - timedelta(days=1)
+    assert warnings[0].code is WarningCode.HOLIDAY_LOOKBACK_EXCEEDED

@@ -48,3 +48,12 @@ Append-only engineering log recording meaningful milestones, decisions, and Spec
   - Ran `/speckit-plan`: generated `plan.md`, `research.md`, `data-model.md`, `contracts/ingestion-api.md`, and `quickstart.md` targeting Python `>=3.11` (`src/standup_ai/`, stdlib `dataclasses`/`sqlite3`/`zoneinfo` + `PyYAML` + `tzdata`, zero native C++ build on Windows); Constitution Check passed pre- and post-design (Principles I–VII).
   - Ran `/speckit-tasks`: generated `specs/001-session-readers-and-time-window/tasks.md` (30 tasks across 7 phases covering Setup, Foundational, US1–US4, synthetic fixtures, and `< 3s` 100-file benchmark).
 - **Next:** Commit docs + Spec 001 design artifacts, optionally run `/speckit-analyze`, then start a fresh session for `/speckit-implement`.
+
+## 2026-12-22 — Spec 001 implementation complete
+- **Agent / Contributor:** Copilot CLI
+- **Branch / Spec:** `001-session-readers-and-time-window` / `specs/001-session-readers-and-time-window`
+- **Done:**
+  - Implemented the Python package, versioned Claude Code and Copilot CLI readers, time-window/state utilities, scanner, public exports, and anonymized synthetic fixtures.
+  - Completed all 30 Spec Kit tasks; `python -m pip install -e ".[dev]"` and `python -m pytest tests/ -v` pass (26 tests), including the 100-session performance check.
+  - Updated the Spec 001 roadmap status.
+- **Next:** Begin Spec 002 (workspace privacy and redaction).
