@@ -19,7 +19,7 @@ def compute_time_window(
 ) -> tuple[TimeWindow, list[IngestionWarning]]: ...
 ```
 - **Behavior**:
-  - `PREVIOUS_WORKING_DAY`: returns `[prev_workday 00:00:00.000000, prev_workday 23:59:59.999999]` in `schedule.timezone`, skipping non-working weekdays and `schedule.holidays`. Holiday lookback is capped at `MAX_HOLIDAY_LOOKBACK_DAYS = 365`; if no working day is found within 365 days, falls back to the previous calendar day `[yesterday 00:00:00.000000, yesterday 23:59:59.999999]` and appends `WarningCode.HOLIDAY_LOOKBACK_EXCEEDED`.
+  - `PREVIOUS_WORKING_DAY`: returns `[prev_workday 00:00:00.000000, yesterday 23:59:59.999999]` in `schedule.timezone`, skipping non-working weekdays and `schedule.holidays`. Holiday lookback is capped at `MAX_HOLIDAY_LOOKBACK_DAYS = 365`; if no working day is found within 365 days, falls back to the previous calendar day `[yesterday 00:00:00.000000, yesterday 23:59:59.999999]` and appends `WarningCode.HOLIDAY_LOOKBACK_EXCEEDED`.
   - `LAST_24H` / `LAST_48H` / `LAST_72H`: returns `[now - timedelta(hours=N), now]` in `schedule.timezone`.
   - `SINCE_LAST_GENERATED`: returns `[last_generated_at, now]` if `last_generated_at` is valid and `<= now`; otherwise falls back to `PREVIOUS_WORKING_DAY` with `fallback_used=True` and appends a `FALLBACK_WINDOW_USED` warning.
 - **Errors**: Raises `ValueError` if `schedule.working_days` is empty or contains invalid weekday integers, or if `schedule.timezone` is not a valid IANA timezone.

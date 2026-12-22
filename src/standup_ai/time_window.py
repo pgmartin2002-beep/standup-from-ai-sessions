@@ -93,7 +93,8 @@ def compute_time_window(
     if warning is not None:
         warnings.append(warning)
     start = datetime.combine(target_day, time.min, tzinfo=zone)
-    end = datetime.combine(target_day, time.max, tzinfo=zone)
+    # End just before today so weekend or holiday work done since then is kept.
+    end = datetime.combine(current.date() - timedelta(days=1), time.max, tzinfo=zone)
     return (
         TimeWindow(
             start=start,

@@ -40,9 +40,9 @@
   - *Calling `Path.resolve(strict=True)` on `cwd` values from transcripts*: Fails when a historical session references a deleted/renamed directory or a POSIX path inside a synthetic test fixture running on Windows. String/logical path normalization works reliably on synthetic fixtures too.
 
 ## 5. Time Window Calculation & DST Handling
-- **Decision**: Compute `TimeWindow` using timezone-aware `datetime` objects (`zoneinfo.ZoneInfo`) with explicit `now` injection for deterministic testing. For `previous_working_day`, step backward calendar day by day in the user's timezone until finding a day whose weekday is in `working_days` and whose ISO date (`YYYY-MM-DD`) is not in `holidays` (capped at 366 days lookback), then set `start = 00:00:00.000000` and `end = 23:59:59.999999` in that timezone.
+- **Decision**: Compute `TimeWindow` using timezone-aware `datetime` objects (`zoneinfo.ZoneInfo`) with explicit `now` injection for deterministic testing. For `previous_working_day`, step backward calendar day by day in the user's timezone until finding a day whose weekday is in `working_days` and whose ISO date (`YYYY-MM-DD`) is not in `holidays` (capped at 366 days lookback), then set `start = 00:00:00.000000` on that day and `end = 23:59:59.999999` on the calendar day before today, in that timezone.
 - **Rationale**:
-  - Per Clarification Q1, strict `00:00:00`–`23:59:59.999999` boundaries prevent overlap between consecutive daily standups.
+  - Per Clarification Q1, ending just before today prevents overlap between consecutive daily standups, and starting at the previous working day keeps weekend and holiday work.
   - Computing start/end in the user's local `ZoneInfo` automatically handles 23-hour and 25-hour DST days accurately when comparing against UTC event timestamps.
 - **Alternatives considered**:
   - *Subtracting 24h in UTC*: Breaks midnight attribution in non-UTC timezones and across DST transitions.
