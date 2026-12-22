@@ -83,3 +83,30 @@ Append-only engineering log recording meaningful milestones, decisions, and Spec
   - Added synthetic privacy fixtures and unit/integration coverage; full test suite passes (50 tests).
   - Updated the roadmap status; implementation is pending review and merge.
 - **Next:** Review the implementation and merge through the normal PR process.
+
+## 2026-12-22 — Spec 003 implementation
+- **Agent / Contributor:** GitHub Copilot CLI
+- **Branch / Spec:** `003-local-git-and-deterministic-signals` / `specs/003-local-git-and-deterministic-signals`
+- **Done:**
+  - Implemented the shared optional-source contract, immutable signal models, local-only Git inspection, deterministic classification, ticket matching, de-duplication, and the enrichment pipeline.
+  - Added unit and integration coverage using synthetic events and ephemeral Git repositories; verified zero-network operation, redaction, graceful degradation, and the 10-workspace timing target.
+  - Updated the Spec 003 roadmap status; all implementation tasks are complete.
+- **Next:** Review the implementation and merge through the normal PR process.
+
+## 2026-12-22 — Spec 003 convergence fixes
+- **Agent / Contributor:** GitHub Copilot CLI
+- **Branch / Spec:** `003-local-git-and-deterministic-signals` / `specs/003-local-git-and-deterministic-signals`
+- **Done:**
+  - Redacted Git-derived branch and path metadata and hardened API-key redaction for embedded filename tokens.
+  - Prevented unrelated ticket commits from validating session edits and selected commits using author timestamps.
+  - Added regression tests; all Spec 003 tasks are complete and the full test suite passes.
+- **Next:** Review the implementation and merge through the normal PR process.
+
+## 2026-12-22 — Spec 003 Phase 8 convergence fixes
+- **Agent / Contributor:** GitHub Copilot CLI
+- **Branch / Spec:** `003-local-git-and-deterministic-signals` / `specs/003-local-git-and-deterministic-signals`
+- **Done:**
+  - Tightened `ExternalMergeSignal` matching in `src/standup_ai/signals/classifier.py` to require branch, session-correlated commit SHA, or ticket correlation while treating `workspace_path` strictly as scope (`T021`).
+  - Redacted remaining Git-derived paths (`workspace_path`, `repo_root`), commit identity fields (`author_name`, `author_email`), and Git error/warning strings in `src/standup_ai/signals/local_git.py` (`T022`).
+  - Added synthetic regression tests in `tests/unit/test_classifier.py` and `tests/unit/test_local_git.py`; full test suite passing.
+- **Next:** Run `/speckit-converge` or merge via PR.

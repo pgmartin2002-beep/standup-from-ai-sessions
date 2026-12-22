@@ -30,6 +30,7 @@ class EventKind(str, Enum):
 
 
 class WarningCode(str, Enum):
+    LOCAL_GIT_WARNING = "local_git_warning"
     UNKNOWN_FORMAT_VERSION = "unknown_format_version"
     MALFORMED_LINE = "malformed_line"
     MISSING_TIMESTAMP = "missing_timestamp"

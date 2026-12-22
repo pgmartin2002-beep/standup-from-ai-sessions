@@ -32,10 +32,10 @@ _RULES = (
     (
         SecretCategory.API_KEY,
         re.compile(
-            r"\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|"
+            r"(?<![A-Za-z0-9])(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|"
             r"sk-ant-[A-Za-z0-9_-]{16,}|sk-(?:proj-)?[A-Za-z0-9_-]{20,}|"
             r"(?:AKIA|ASIA)[0-9A-Z]{16}|xox[baprs]-[A-Za-z0-9-]{10,}|"
-            r"AIza[0-9A-Za-z_-]{35})\b"
+            r"AIza[0-9A-Za-z_-]{35})(?![A-Za-z0-9])"
         ),
         lambda match: "[REDACTED:API_KEY]",
     ),

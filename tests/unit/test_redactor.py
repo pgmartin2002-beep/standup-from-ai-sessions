@@ -27,6 +27,8 @@ def test_redacts_each_secret_category_without_returning_values():
         assert raw not in redacted
     assert contains_secret(source)
     assert not contains_secret(redacted)
+    embedded, _ = redact_text("dirty_ghp_ABCDEFGHIJKLMNOPQRSTUVWXYZ.py")
+    assert "ghp_" not in embedded
 
 
 def test_redacts_embedded_uri_credentials_and_basic_auth():
