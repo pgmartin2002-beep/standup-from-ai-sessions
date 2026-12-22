@@ -20,16 +20,31 @@ def test_previous_workday_weekday_monday_holiday_and_custom_schedule():
         schedule=standard, now=datetime(2026, 12, 21, 9, tzinfo=timezone.utc)
     )
     assert monday.start.date() == date(2026, 12, 18)
+    assert monday.end == datetime(2026, 12, 20, 23, 59, 59, 999999, tzinfo=timezone.utc)
     holiday, _ = compute_time_window(
         schedule=WorkingSchedule(timezone="UTC", holidays=frozenset({date(2026, 12, 18)})),
         now=datetime(2026, 12, 21, 9, tzinfo=timezone.utc),
     )
     assert holiday.start.date() == date(2026, 12, 17)
+    assert holiday.end.date() == date(2026, 12, 20)
     four_day, _ = compute_time_window(
         schedule=WorkingSchedule(working_days=frozenset({0, 1, 2, 3}), timezone="UTC"),
         now=datetime(2026, 12, 21, 9, tzinfo=timezone.utc),
     )
     assert four_day.start.date() == date(2026, 12, 17)
+    assert four_day.end.date() == date(2026, 12, 20)
+
+
+def test_consecutive_default_windows_neither_overlap_nor_leave_gaps():
+    schedule = WorkingSchedule(timezone="Europe/Madrid", holidays=frozenset({date(2026, 12, 25)}))
+    zone = ZoneInfo("Europe/Madrid")
+    # Thursday, then Monday (Friday is a holiday), then Tuesday.
+    windows = [
+        compute_time_window(schedule=schedule, now=datetime(2026, 12, day, 9, tzinfo=zone))[0]
+        for day in (24, 28, 29)
+    ]
+    for earlier, later in zip(windows, windows[1:]):
+        assert later.start - earlier.end == timedelta(microseconds=1)
 
 
 @pytest.mark.parametrize(

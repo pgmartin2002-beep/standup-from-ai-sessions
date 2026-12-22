@@ -57,7 +57,7 @@ Strictly a **personal productivity tool**, never a management, surveillance, or 
 ```
 
 ## Time Window
-- **Default:** Previous working day (so Monday morning covers Friday, and post-holiday mornings don't return an empty standup).
+- **Default:** From the start of the previous working day until the start of today (so Monday morning covers Friday plus any weekend work, and post-holiday mornings don't return an empty standup).
 - **Manual override:** Last 24h, 48h, 72h, or "since last generated standup" (v1 stores only the timestamp of the last generation locally, not the standup content; full history is post-v1).
 - **Working days & timezone:** Configurable working days (e.g., part-time or 4-day weeks), timezone, and an optional list of holidays, so "previous working day" is computed correctly.
 - **Temporal attribution:** Work is attributed by the timestamp of each message/tool call, not by session start, so sessions spanning midnight or several days only contribute what happened inside the window.
@@ -84,8 +84,8 @@ Before calling the LLM, the app extracts deterministic signals locally from sess
 
 | Category | Deterministic Signal |
 |---|---|
-| **Applied & validated** | Session contains file-editing tool calls (`edit`, `create`, `apply_patch`, `Write`) and those changes appear in a pushed commit or merged PR. |
-| **Applied, pending human review** | Agent-edited files remain uncommitted (`git status` dirty), on an unpushed local branch, or inside an open/draft PR awaiting approval. |
+| **Applied & validated** | Session contains file-editing tool calls (`edit`, `create`, `apply_patch`, `Write`) and those changes are merged: in a merged PR, or in a commit already on the remote default branch. |
+| **Applied, pending human review** | Agent-edited files remain uncommitted (`git status` dirty), in local commits not yet pushed, or on a pushed branch that is not merged (with or without an open/draft PR). |
 | **Proposed / research (not applied)** | Session has no file-editing tool calls (read/search/analysis only), or has a `plan.md` / task list with unchecked items. |
 | **Prose-only suggestion (`[inferred]`)** | Recommendations appearing only in assistant prose (no file/git/PR signal). Always flagged `[inferred]` for user confirmation. |
 
@@ -150,7 +150,7 @@ Before calling the LLM, the app extracts deterministic signals locally from sess
 2. **Default LLM provider:** Accepted in [`docs/adr/002-llm-provider-strategy.md`](adr/002-llm-provider-strategy.md) (selectable provider adapter: authenticated agent CLI like Copilot CLI / Claude Code, direct API key, or local Ollama).
 3. **Auth for optional integrations:** Accepted in [`docs/adr/003-integration-authentication.md`](adr/003-integration-authentication.md) (official & simplest per source: local Git no-auth, `gh`/PAT for GitHub, API Token for Jira, OAuth 2.0 for Calendar).
 4. **Company policy alignment:** Accepted in [`docs/adr/004-company-policy-and-session-privacy.md`](adr/004-company-policy-and-session-privacy.md) (company-approved LLM provider + local allowlist, compaction, secret redaction, and mandatory preview).
-5. **Calendar providers (Outlook 365 vs. Google Calendar):** Pending ADR-005. Because Microsoft Graph (Outlook 365 / Teams) and Google Calendar have fundamentally different auth, APIs, and tenant-consent requirements, they will be implemented as **two separate optional plugins/specs**; Outlook 365 depends on validating Microsoft Graph / Teams access first.
+5. **Calendar providers (Outlook 365 vs. Google Calendar):** Pending ADR-005. Because Microsoft Graph (Outlook 365 / Teams) and Google Calendar have fundamentally different auth, APIs, and tenant-consent requirements, they are **two separate optional plugins/specs**, and only one ships in v1 (ADR-005 decides which); Outlook 365 depends on validating Microsoft Graph / Teams access first.
 
 ## Repository
 - **Name:** `standup-from-ai-sessions`

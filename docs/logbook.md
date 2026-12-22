@@ -57,3 +57,12 @@ Append-only engineering log recording meaningful milestones, decisions, and Spec
   - Completed all 30 Spec Kit tasks; `python -m pip install -e ".[dev]"` and `python -m pytest tests/ -v` pass (26 tests), including the 100-session performance check.
   - Updated the Spec 001 roadmap status.
 - **Next:** Begin Spec 002 (workspace privacy and redaction).
+
+## 2026-12-22 — Roadmap review and default time window
+- **Agent / Contributor:** Claude Code
+- **Branch / Spec:** `docs/roadmap-review-and-window` / `specs/001-session-readers-and-time-window`
+- **Done:**
+  - Roadmap: added `packaging-and-release` as 008 (GitHub, Jira and calendar shift to 009–011), delivery order, cross-cutting criteria and a post-v1 section with Teams calls; one calendar in v1, chosen in ADR-005.
+  - Roadmap/intent: only merged work counts as "applied & validated"; tightened inputs for 003–006.
+  - Spec 001: the default window now ends just before today, so weekend and holiday work is kept (spec, code and tests).
+- **Next:** Review with both teammates, then start Spec 002.

@@ -72,7 +72,7 @@ description: "Actionable, dependency-ordered task list for Session Readers and T
 
 ## Phase 4: User Story 2 - Compute Standup Time Window with Working-Day Defaults and Overrides (Priority: P1)
 
-**Goal**: Compute deterministic standup time windows defaulting strictly to `00:00:00`–`23:59:59.999999` of the previous working day (handling weekends, custom working days, timezone/DST, and holidays) plus `last_24h`, `last_48h`, `last_72h`, and `since_last_generated` overrides.
+**Goal**: Compute deterministic standup time windows defaulting to `00:00:00` of the previous working day through `23:59:59.999999` of the day before today (handling weekends, custom working days, timezone/DST, and holidays) plus `last_24h`, `last_48h`, `last_72h`, and `since_last_generated` overrides.
 
 **Independent Test**: Run `tests/unit/test_time_window.py` and state tests in `tests/unit/test_paths_and_state.py` covering weekdays, Mondays, holidays, 4-day weeks, DST spring-forward/fall-back, all overrides, and missing/corrupted `state.json` fallback.
 
@@ -84,7 +84,7 @@ description: "Actionable, dependency-ordered task list for Session Readers and T
 ### Implementation for User Story 2
 
 - [X] T018 [P] [US2] Implement `load_last_generated_at` and `save_last_generated_at` storing only `{"last_generated_at": "<ISO-8601-UTC>"}` and emitting `WarningCode.INVALID_STATE_FILE` on corrupted `state.json` in `src/standup_ai/state.py` per `contracts/ingestion-api.md` and `data-model.md`
-- [X] T019 [US2] Implement `compute_time_window` enforcing `WorkingSchedule.working_days`, `WorkingSchedule.timezone`, `WorkingSchedule.holidays`, 365-day `HOLIDAY_LOOKBACK_EXCEEDED` cap with previous-calendar-day fallback, `TimeWindow.start`, `TimeWindow.end` (`23:59:59.999999`), `TimeWindow.mode`, `TimeWindow.timezone`, and `TimeWindow.fallback_used` constraints from `data-model.md` in `src/standup_ai/time_window.py`
+- [X] T019 [US2] Implement `compute_time_window` enforcing `WorkingSchedule.working_days`, `WorkingSchedule.timezone`, `WorkingSchedule.holidays`, 365-day `HOLIDAY_LOOKBACK_EXCEEDED` cap with previous-calendar-day fallback, `TimeWindow.start`, `TimeWindow.end` (`23:59:59.999999` of the day before today), `TimeWindow.mode`, `TimeWindow.timezone`, and `TimeWindow.fallback_used` constraints from `data-model.md` in `src/standup_ai/time_window.py`
 
 **Checkpoint**: Time-window calculation and local timestamp persistence pass all unit tests deterministically.
 

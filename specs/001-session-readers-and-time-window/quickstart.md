@@ -20,7 +20,7 @@ pytest tests/ -v
 ### Expected Outcomes
 - **Time window tests** pass across:
   - Standard weekday morning → previous day `00:00:00`–`23:59:59.999999`
-  - Monday morning → Friday `00:00:00`–`23:59:59.999999`
+  - Monday morning → Friday `00:00:00` to Sunday `23:59:59.999999`
   - Post-holiday morning (e.g. Friday holiday on Monday run) → Thursday
   - Custom 4-day week (Mon–Thu) on Monday run → Thursday
   - DST spring-forward (23h day) and fall-back (25h day) transitions
