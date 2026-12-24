@@ -37,6 +37,10 @@ def create_provider(
             remediation="Pass a validated ProviderConfig object.",
         )
 
+    if config.provider_id is ProviderId.DEMO_MOCK:
+        from standup_ai.demo.provider import DemoOfflineProvider
+
+        return DemoOfflineProvider()
     if config.provider_id is ProviderId.COPILOT_CLI:
         return CopilotCliProvider(config, runner=runner, resolver=resolver)
     if config.provider_id is ProviderId.CLAUDE_CLI:

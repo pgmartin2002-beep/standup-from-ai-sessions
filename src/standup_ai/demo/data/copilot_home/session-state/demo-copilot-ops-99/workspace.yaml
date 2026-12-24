@@ -1,0 +1,5 @@
+workspace:
+  path: C:\demo-workspace\acme-ops
+repository: acme/ops-runbooks
+branch: main
+summary: OPS-99 Triage nightly warehouse timeout alert discussion

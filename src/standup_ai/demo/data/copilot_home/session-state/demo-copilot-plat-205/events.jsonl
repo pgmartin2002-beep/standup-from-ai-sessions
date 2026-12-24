@@ -1,0 +1,3 @@
+{"id":"demo-cp-plat-1","type":"user.message","timestamp":"2026-03-18T15:00:00Z","data":{"content":"Compare Redis sliding TTL vs fixed window for PLAT-205 payment idempotency keys. Do not edit code yet; summarize trade-offs."}}
+{"id":"demo-cp-plat-2","type":"tool.execution_start","timestamp":"2026-03-18T15:04:00Z","data":{"toolName":"view","arguments":{"file_path":"src/payments/idempotency.py"}}}
+{"id":"demo-cp-plat-3","type":"assistant.message","timestamp":"2026-03-18T15:12:00Z","data":{"content":"Proposed a 24h fixed TTL with versioned key prefixes for PLAT-205. Needs architecture sign-off before implementation."}}

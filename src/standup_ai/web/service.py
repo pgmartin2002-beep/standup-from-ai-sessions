@@ -22,6 +22,9 @@ from standup_ai.config import (
     save_standup_preferences,
     save_working_schedule,
 )
+from standup_ai.demo.loader import load_demo_dataset
+from standup_ai.demo.models import DemoDataset
+from standup_ai.demo.provider import DemoOfflineProvider
 from standup_ai.draft.formatter import render_standup
 from standup_ai.draft.generator import generate_standup_draft
 from standup_ai.draft.localization import default_template, empty_block_question
@@ -34,7 +37,11 @@ from standup_ai.draft.models import (
     StandupDraft,
     StandupTemplate,
 )
-from standup_ai.ingestion.paths import SessionSourcePaths, resolve_default_paths
+from standup_ai.ingestion.paths import (
+    SessionSourcePaths,
+    normalize_workspace_path,
+    resolve_default_paths,
+)
 from standup_ai.models import IngestionWarning, TimeWindow, TimeWindowMode, WorkingSchedule
 from standup_ai.privacy.models import CompactedSession, PrivacyPipelineResult
 from standup_ai.privacy.pipeline import run_privacy_pipeline
@@ -121,6 +128,22 @@ def _map_source_status(status: SourceStatus) -> str:
     return "skipped"
 
 
+class _InMemoryCredentialStore:
+    """Ephemeral in-memory credential store used in --demo mode so OS keyring is never touched."""
+
+    def __init__(self) -> None:
+        self._secrets: dict[tuple[str, str], str] = {}
+
+    def get_secret(self, ref: CredentialReference) -> str | None:
+        return self._secrets.get((ref.service_name, ref.account_name))
+
+    def set_secret(self, ref: CredentialReference, value: str) -> None:
+        self._secrets[(ref.service_name, ref.account_name)] = value
+
+    def delete_secret(self, ref: CredentialReference) -> None:
+        self._secrets.pop((ref.service_name, ref.account_name), None)
+
+
 class StandupWebService:
     """Orchestrates discovery, settings, preview, generation, and formatting."""
 
@@ -132,12 +155,60 @@ class StandupWebService:
         credential_store: CredentialStore | None = None,
         provider_factory: Callable[[ProviderConfig, CredentialStore], LLMProvider] | None = None,
         now_fn: Callable[[], datetime] | None = None,
+        demo_mode: bool = False,
+        demo_dataset: DemoDataset | None = None,
     ) -> None:
-        self._config_dir = config_dir or default_config_dir()
-        self._paths = paths or resolve_default_paths()
-        self._credential_store = credential_store or OsKeyringCredentialStore()
-        self._provider_factory = provider_factory or create_provider
-        self._now_fn = now_fn or (lambda: datetime.now(timezone.utc))
+        self._demo_mode = bool(demo_mode)
+        self._demo_dataset: DemoDataset | None = None
+        self._demo_privacy: PrivacySettings | None = None
+        self._demo_schedule: WorkingSchedule | None = None
+        self._demo_provider_cfg: ProviderConfig | None = None
+        self._demo_preferences: StandupPreferences | None = None
+        self._demo_last_generated_at: datetime | None = None
+
+        self._provider_factory = provider_factory or (
+            lambda cfg, store: create_provider(cfg, credential_store=store)
+        )
+
+        if self._demo_mode:
+            dataset = demo_dataset or load_demo_dataset()
+            self._demo_dataset = dataset
+            self._config_dir = config_dir or Path(".")
+            self._paths = SessionSourcePaths(
+                claude_projects_dir=dataset.claude_projects_dir,
+                copilot_home_dir=dataset.copilot_home_dir,
+            )
+            self._credential_store = credential_store or _InMemoryCredentialStore()
+            self._now_fn = now_fn or (lambda: dataset.reference_now)
+            self._init_demo_state()
+        else:
+            self._config_dir = config_dir or default_config_dir()
+            self._paths = paths or resolve_default_paths()
+            self._credential_store = credential_store or OsKeyringCredentialStore()
+            self._now_fn = now_fn or (lambda: datetime.now(timezone.utc))
+
+    def _init_demo_state(self) -> None:
+        assert self._demo_dataset is not None
+        self._demo_privacy = PrivacySettings(
+            workspace_allowlist=self._demo_dataset.default_allowlist,
+            workspace_denylist=self._demo_dataset.default_denylist,
+        )
+        self._demo_schedule = WorkingSchedule(timezone="UTC")
+        self._demo_provider_cfg = ProviderConfig(provider_id=ProviderId.DEMO_MOCK)
+        self._demo_preferences = StandupPreferences()
+        self._demo_last_generated_at = None
+        if isinstance(self._credential_store, _InMemoryCredentialStore):
+            self._credential_store = _InMemoryCredentialStore()
+
+    @property
+    def demo_mode(self) -> bool:
+        return self._demo_mode
+
+    def reset_demo(self) -> BootstrapResponseDTO:
+        if not self._demo_mode:
+            raise ValueError("Demo reset is only available in --demo mode")
+        self._init_demo_state()
+        return self.get_bootstrap()
 
     @property
     def config_dir(self) -> Path:
@@ -166,6 +237,17 @@ class StandupWebService:
     def _load_all_settings(
         self,
     ) -> tuple[PrivacySettings, WorkingSchedule, ProviderConfig, StandupPreferences]:
+        if self._demo_mode:
+            assert self._demo_privacy is not None
+            assert self._demo_schedule is not None
+            assert self._demo_provider_cfg is not None
+            assert self._demo_preferences is not None
+            return (
+                self._demo_privacy,
+                self._demo_schedule,
+                self._demo_provider_cfg,
+                self._demo_preferences,
+            )
         privacy, _ = load_privacy_settings(self.privacy_path)
         schedule, _ = load_working_schedule(self.schedule_path)
         provider_cfg, _ = load_provider_config(self.provider_path)
@@ -227,7 +309,10 @@ class StandupWebService:
                 max_message_chars=privacy.max_message_chars,
                 max_session_chars=privacy.max_session_chars,
             )
-            save_privacy_settings(new_privacy, self.privacy_path)
+            if self._demo_mode:
+                self._demo_privacy = new_privacy
+            else:
+                save_privacy_settings(new_privacy, self.privacy_path)
 
         if request.schedule is not None:
             parsed_holidays = frozenset(
@@ -238,10 +323,15 @@ class StandupWebService:
                 timezone=request.schedule.timezone,
                 holidays=parsed_holidays,
             )
-            save_working_schedule(new_schedule, self.schedule_path)
+            if self._demo_mode:
+                self._demo_schedule = new_schedule
+            else:
+                save_working_schedule(new_schedule, self.schedule_path)
 
         if request.provider is not None:
             pid = ProviderId(request.provider.provider_id)
+            if pid is ProviderId.DEMO_MOCK and not self._demo_mode:
+                raise ValueError("Provider 'demo_mock' is only available in --demo mode")
             cred_ref = (
                 CredentialReference.for_provider(pid)
                 if pid in _API_KEY_PROVIDERS
@@ -255,7 +345,10 @@ class StandupWebService:
                 timeout_seconds=request.provider.timeout_seconds,
                 credential_ref=cred_ref,
             )
-            save_provider_config(new_provider, self.provider_path)
+            if self._demo_mode:
+                self._demo_provider_cfg = new_provider
+            else:
+                save_provider_config(new_provider, self.provider_path)
             provider_cfg = new_provider
 
         if request.api_key is not None and request.api_key.strip():
@@ -278,7 +371,10 @@ class StandupWebService:
                 output_format=OutputFormat(request.preferences.output_format),
                 custom_template=custom_tpl,
             )
-            save_standup_preferences(new_prefs, self.preferences_path)
+            if self._demo_mode:
+                self._demo_preferences = new_prefs
+            else:
+                save_standup_preferences(new_prefs, self.preferences_path)
 
         return self.get_settings()
 
@@ -301,17 +397,38 @@ class StandupWebService:
 
     def detect_providers(self) -> ProviderDetectionDTO:
         report = detect_providers(credential_store=self._credential_store)
-        return ProviderDetectionDTO(
-            providers=[
+        items = [
+            ProviderAvailabilityDTO(
+                provider_id=item.provider_id.value,
+                category=item.category.value,
+                state=item.state.value,
+                reason=item.reason,
+                detected_models=list(item.detected_models),
+            )
+            for item in report.providers
+        ]
+        if self._demo_mode:
+            demo_avail = DemoOfflineProvider().probe()
+            items.insert(
+                0,
                 ProviderAvailabilityDTO(
-                    provider_id=item.provider_id.value,
-                    category=item.category.value,
-                    state=item.state.value,
-                    reason=item.reason,
-                    detected_models=list(item.detected_models),
-                )
-                for item in report.providers
-            ],
+                    provider_id=demo_avail.provider_id.value,
+                    category=demo_avail.category.value,
+                    state=demo_avail.state.value,
+                    reason=demo_avail.reason,
+                    detected_models=list(demo_avail.detected_models),
+                ),
+            )
+            return ProviderDetectionDTO(
+                providers=items,
+                recommended=ProviderId.DEMO_MOCK.value,
+                recommended_reason=(
+                    "Demo Mode uses the built-in deterministic offline synthesizer by default; "
+                    "you can also optionally switch to a live provider."
+                ),
+            )
+        return ProviderDetectionDTO(
+            providers=items,
             recommended=(
                 report.recommended_provider.value if report.recommended_provider else None
             ),
@@ -322,9 +439,13 @@ class StandupWebService:
         settings = self.get_settings()
         discovered = self.discover_workspaces()
         providers = self.detect_providers()
-        last_gen, _ = load_last_generated_at(self.state_path)
+        if self._demo_mode:
+            last_gen = self._demo_last_generated_at
+        else:
+            last_gen, _ = load_last_generated_at(self.state_path)
         return BootstrapResponseDTO(
             onboarding_required=settings.onboarding_required,
+            demo_mode=self._demo_mode,
             settings=settings,
             discovered_workspaces=discovered,
             providers=providers,
@@ -398,6 +519,36 @@ class StandupWebService:
             if item.edited_files:
                 signals.append(f"edited files: {', '.join(item.edited_files[:5])}")
 
+            if self._demo_mode and self._demo_dataset is not None:
+                item_ws_norm = (
+                    normalize_workspace_path(item.workspace_paths[0])
+                    if item.workspace_paths
+                    else None
+                )
+                opt = self._demo_dataset.optional_context
+                for gh in opt.github_items:
+                    if (item.ticket_key and gh.ticket_key == item.ticket_key) or (
+                        not item.ticket_key
+                        and item_ws_norm
+                        and normalize_workspace_path(gh.workspace) == item_ws_norm
+                    ):
+                        signals.append(f"[github] PR #{gh.pr_number} ({gh.state}): {gh.title}")
+                        if gh.review_note:
+                            signals.append(f"[github-blocker] PR #{gh.pr_number}: {gh.review_note}")
+                for jira in opt.jira_items:
+                    if item.ticket_key and jira.ticket_key == item.ticket_key:
+                        signals.append(f"[jira] {jira.ticket_key} ({jira.status}): {jira.summary}")
+                        if jira.planned_next:
+                            signals.append(f"[jira-next] {jira.planned_next}")
+                for cal in opt.calendar_items:
+                    if (
+                        cal.day_bucket == "today"
+                        and cal.workspace is not None
+                        and item_ws_norm is not None
+                        and normalize_workspace_path(cal.workspace) == item_ws_norm
+                    ):
+                        signals.append(f"[calendar-today] {cal.title}")
+
             summary_parts: list[str] = []
             for sid in item.session_ids:
                 sess = session_by_id.get(sid)
@@ -464,7 +615,11 @@ class StandupWebService:
         list[IngestionWarning],
     ]:
         privacy, schedule, _, _ = self._load_all_settings()
-        last_gen, state_warn = load_last_generated_at(self.state_path)
+        if self._demo_mode:
+            last_gen = self._demo_last_generated_at
+            state_warn = None
+        else:
+            last_gen, state_warn = load_last_generated_at(self.state_path)
         window, window_warnings = self._resolve_time_window(
             window_mode, custom_start, custom_end, schedule, last_gen
         )
@@ -493,10 +648,18 @@ class StandupWebService:
             compaction=privacy_result.compaction,
             warnings=privacy_result.warnings,
         )
-        enrichment = enrich_sessions(
-            filtered_privacy,
-            enable_local_git=enable_local_git,
-        )
+        if self._demo_mode and self._demo_dataset is not None:
+            enrichment = enrich_sessions(
+                filtered_privacy,
+                enable_local_git=enable_local_git,
+                external_merge_signals=self._demo_dataset.external_merge_signals,
+                git_snapshots_override=self._demo_dataset.git_snapshots,
+            )
+        else:
+            enrichment = enrich_sessions(
+                filtered_privacy,
+                enable_local_git=enable_local_git,
+            )
         payload = self._build_redacted_payload(privacy_result, selected_sessions, enrichment)
         all_warnings = [*window_warnings, *enrichment.warnings]
         return (
@@ -674,6 +837,31 @@ class StandupWebService:
                 )
             )
 
+        if self._demo_mode and self._demo_dataset is not None:
+            opt = self._demo_dataset.optional_context
+            source_dtos.extend(
+                [
+                    SourceStatusItemDTO(
+                        source_name="github (demo)",
+                        status="active",
+                        reason=f"{len(opt.github_items)} synthetic PR(s) loaded",
+                        warning_count=0,
+                    ),
+                    SourceStatusItemDTO(
+                        source_name="jira (demo)",
+                        status="active",
+                        reason=f"{len(opt.jira_items)} synthetic ticket(s) loaded",
+                        warning_count=0,
+                    ),
+                    SourceStatusItemDTO(
+                        source_name="calendar (demo)",
+                        status="active",
+                        reason=f"{len(opt.calendar_items)} synthetic meeting(s) loaded",
+                        warning_count=0,
+                    ),
+                ]
+            )
+
         window_dto = TimeWindowDTO(
             start=window.start.isoformat(),
             end=window.end.isoformat(),
@@ -691,6 +879,7 @@ class StandupWebService:
         )
 
         return StandupPreviewDTO(
+            demo_mode=self._demo_mode,
             time_window=window_dto,
             last_generated_at=last_gen.isoformat() if last_gen else None,
             searched_paths=list(privacy_result.searched_paths),
@@ -755,19 +944,22 @@ class StandupWebService:
 
         provider = self._provider_factory(provider_cfg, self._credential_store)
         out_fmt = OutputFormat(request.output_format)
+        now = self._now_fn()
         options = GenerationOptions(
             language=request.language or prefs.language,
             output_format=out_fmt,
             template=prefs.custom_template,
-            record_timestamp=True,
+            record_timestamp=not self._demo_mode,
         )
         draft = generate_standup_draft(
             payload=payload,
             provider=provider,
             options=options,
-            state_path=self.state_path,
-            now=self._now_fn(),
+            state_path=None if self._demo_mode else self.state_path,
+            now=now,
         )
+        if self._demo_mode:
+            self._demo_last_generated_at = now
 
         rendered_slack = draft.render(OutputFormat.SLACK)
         rendered_teams = draft.render(OutputFormat.TEAMS)

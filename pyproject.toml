@@ -27,6 +27,11 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 "standup_ai.web" = ["static/*.html", "static/*.css", "static/*.js"]
+"standup_ai.demo" = [
+    "data/*.json",
+    "data/claude_projects/*/*.jsonl",
+    "data/copilot_home/session-state/*/*",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

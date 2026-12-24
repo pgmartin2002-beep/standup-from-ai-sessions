@@ -154,3 +154,14 @@ Append-only engineering log recording meaningful milestones, decisions, and Spec
   - Built zero-CDN static UI (`src/standup_ai/web/static/{index.html,styles.css,app.js}`) with onboarding wizard, workspace preview, payload inspector, actionable empty states, editable 4-block standup view, one-click copy, and settings modal.
   - Added automated security, API, CLI, and 30-session `<30s` performance tests (`199 passed` across Specs 001–006, 0 regressions).
 - **Next:** Push branch `006-local-web-ui` and open Pull Request to merge into `main`, then proceed to Spec 007 (`demo-mode`).
+
+## 2026-12-24 — Spec 007 (`007-demo-mode`) implemented
+- **Agent / Contributor:** GitHub Copilot CLI
+- **Branch / Spec:** `007-demo-mode` / `specs/007-demo-mode`
+- **Done:**
+  - Completed Spec Kit flow (`specify` → `plan` → `tasks` → `analyze` → `implement` → `converge`) for `specs/007-demo-mode/`.
+  - Added bundled anonymized synthetic dataset (`src/standup_ai/demo/data/`) covering Claude Code + Copilot CLI sessions, allowlisted/denylisted/personal workspaces, synthetic secret redaction, synthetic local Git snapshots, and synthetic GitHub/Jira/Calendar context (`load_demo_dataset()` via `importlib.resources`).
+  - Implemented deterministic offline `DemoOfflineProvider` (`ProviderId.DEMO_MOCK`, `ProviderCategory.DEMO`) with `en`/`es`/fallback localization, `[inferred]` prose-only marking, and full redaction guardrail + residual-secret masking conformance.
+  - Wired `--demo` CLI flag, strict host-machine isolation in `StandupWebService` (in-memory settings/state/credentials, `git_snapshots_override` in `enrich_sessions`, zero disk/keyring/subprocess access), `POST /api/demo/reset`, and persistent Demo Mode UI banner with Reset Demo button.
+  - Added unit and reusable offline E2E verification tests (`211 passed` across Specs 001–007, 0 regressions).
+- **Next:** Commit and push `007-demo-mode` and open Pull Request to merge into `main`, then proceed to Spec 008 (`github-integration`).

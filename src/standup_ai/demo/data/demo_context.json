@@ -1,0 +1,118 @@
+{
+  "reference_now_iso": "2026-03-19T09:00:00Z",
+  "default_allowlist": [
+    "C:\\demo-workspace\\acme-payments",
+    "C:\\demo-workspace\\acme-analytics",
+    "C:\\demo-workspace\\acme-platform",
+    "C:\\demo-workspace\\acme-ops"
+  ],
+  "default_denylist": [
+    "C:\\demo-workspace\\acme-payments\\scratch-experiments"
+  ],
+  "git_snapshots": [
+    {
+      "workspace_path": "C:\\demo-workspace\\acme-payments",
+      "repo_root": "C:\\demo-workspace\\acme-payments",
+      "is_git_repo": true,
+      "active_branch": "feat/AUTH-412-token-rotation",
+      "is_dirty": false,
+      "uncommitted_files": [],
+      "remote_default_branch": "origin/main",
+      "commits": [
+        {
+          "sha": "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
+          "short_sha": "a1b2c3d",
+          "timestamp": "2026-03-18T11:30:00Z",
+          "author_email": "demo.dev@acme.example",
+          "author_name": "Demo Developer",
+          "subject": "AUTH-412 Rotate OAuth refresh tokens with replay protection",
+          "branch_refs": ["feat/AUTH-412-token-rotation", "origin/main"],
+          "changed_files": ["src/auth/token_rotator.py", "tests/test_token_rotator.py"],
+          "is_unpushed": false,
+          "is_merged_to_default": true,
+          "ticket_keys": ["AUTH-412"]
+        }
+      ]
+    },
+    {
+      "workspace_path": "C:\\demo-workspace\\acme-analytics",
+      "repo_root": "C:\\demo-workspace\\acme-analytics",
+      "is_git_repo": true,
+      "active_branch": "feat/DATA-108-streaming-csv",
+      "is_dirty": true,
+      "uncommitted_files": ["src/export/csv_stream.py"],
+      "remote_default_branch": "origin/main",
+      "commits": []
+    }
+  ],
+  "external_merge_signals": [
+    {
+      "source_id": "github",
+      "workspace_path": "C:\\demo-workspace\\acme-payments",
+      "branch_name": "feat/AUTH-412-token-rotation",
+      "commit_shas": ["a1b2c3d4e5f60718293a4b5c6d7e8f9012345678"],
+      "ticket_key": "AUTH-412",
+      "pr_reference": "acme/payments-service#418",
+      "merged": true
+    }
+  ],
+  "optional_context": {
+    "github_items": [
+      {
+        "workspace": "C:\\demo-workspace\\acme-payments",
+        "ticket_key": "AUTH-412",
+        "pr_number": 418,
+        "title": "AUTH-412 Rotate OAuth refresh tokens with replay protection",
+        "state": "merged",
+        "review_note": null
+      },
+      {
+        "workspace": "C:\\demo-workspace\\acme-platform",
+        "ticket_key": "PLAT-205",
+        "pr_number": 421,
+        "title": "RFC: Redis idempotency TTL strategy",
+        "state": "review_requested",
+        "review_note": "Waiting on platform architecture sign-off for 24h fixed TTL"
+      }
+    ],
+    "jira_items": [
+      {
+        "workspace": "C:\\demo-workspace\\acme-payments",
+        "ticket_key": "AUTH-412",
+        "summary": "Rotate OAuth refresh tokens on reuse",
+        "status": "Done",
+        "planned_next": "Monitor staging auth metrics after AUTH-412 rollout"
+      },
+      {
+        "workspace": "C:\\demo-workspace\\acme-analytics",
+        "ticket_key": "DATA-108",
+        "summary": "Stream large CSV exports without buffering full payload",
+        "status": "In Progress",
+        "planned_next": "Finish local review of DATA-108 streaming CSV refactor and open PR"
+      },
+      {
+        "workspace": "C:\\demo-workspace\\acme-platform",
+        "ticket_key": "PLAT-205",
+        "summary": "Evaluate Redis TTL invalidation for payment idempotency",
+        "status": "In Review",
+        "planned_next": "Align on PLAT-205 TTL decision during Payments Architecture Sync"
+      }
+    ],
+    "calendar_items": [
+      {
+        "workspace": "C:\\demo-workspace\\acme-payments",
+        "title": "Payments Architecture Sync (PLAT-205 sign-off)",
+        "start_iso": "2026-03-19T14:00:00Z",
+        "end_iso": "2026-03-19T14:30:00Z",
+        "day_bucket": "today"
+      },
+      {
+        "workspace": "C:\\demo-workspace\\acme-analytics",
+        "title": "Analytics SRE Triage Check-in",
+        "start_iso": "2026-03-19T16:00:00Z",
+        "end_iso": "2026-03-19T16:30:00Z",
+        "day_bucket": "today"
+      }
+    ]
+  }
+}

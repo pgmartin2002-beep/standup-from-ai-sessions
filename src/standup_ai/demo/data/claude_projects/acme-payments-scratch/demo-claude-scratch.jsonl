@@ -1,0 +1,2 @@
+{"type":"user","uuid":"demo-scratch-u1","session_id":"demo-claude-scratch","cwd":"C:\\demo-workspace\\acme-payments\\scratch-experiments","timestamp":"2026-03-18T16:10:00Z","message":{"role":"user","content":"Quick throwaway benchmark script in scratch-experiments that must stay excluded by denylist."}}
+{"type":"assistant","uuid":"demo-scratch-a1","timestamp":"2026-03-18T16:12:00Z","message":{"role":"assistant","content":[{"type":"text","text":"Drafted throwaway scratch benchmark."}]}}

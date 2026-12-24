@@ -546,7 +546,9 @@
     providers.providers.forEach((p) => {
       const opt = document.createElement("option");
       opt.value = p.provider_id;
-      opt.textContent = `${p.provider_id} (${p.state})`;
+      const label =
+        p.provider_id === "demo_mock" ? "Demo Offline (Deterministic)" : p.provider_id;
+      opt.textContent = `${label} (${p.state})`;
       sel.appendChild(opt);
     });
     sel.value = settings.provider.provider_id;
@@ -593,7 +595,12 @@
         el("workspace-view").classList.remove("hidden");
         await refreshPreview();
       }
-      showBanner("Settings saved locally.", "success");
+      showBanner(
+        state.bootstrap.demo_mode
+          ? "Demo settings updated in memory (not written to disk)."
+          : "Settings saved locally.",
+        "success"
+      );
     } catch (err) {
       showBanner(err.message, "error");
     }
@@ -607,7 +614,34 @@
       .replaceAll('"', "&quot;");
   }
 
+  function renderDemoBanner(isDemo) {
+    el("demo-mode-banner").classList.toggle("hidden", !isDemo);
+  }
+
+  async function resetDemoState() {
+    clearBanner();
+    try {
+      const bootstrap = await apiRequest("/api/demo/reset", { method: "POST" });
+      state.bootstrap = bootstrap;
+      state.selectedSessionIds = null;
+      state.draft = null;
+      el("draft-card").classList.add("hidden");
+      el("onboarding-view").classList.add("hidden");
+      el("workspace-view").classList.remove("hidden");
+      state.outputFormat = bootstrap.settings.preferences.output_format || "slack";
+      setOutputFormat(state.outputFormat);
+      el("language-select").value = bootstrap.settings.preferences.language || "en";
+      el("custom-language-input").classList.add("hidden");
+      updateLastGeneratedBadge(bootstrap.last_generated_at);
+      await refreshPreview();
+      showBanner("Demo state reset to bundled synthetic defaults.", "success");
+    } catch (err) {
+      showBanner(err.message, "error");
+    }
+  }
+
   function bindEvents() {
+    el("reset-demo-btn").addEventListener("click", resetDemoState);
     el("onboarding-save-btn").addEventListener("click", saveOnboarding);
     el("refresh-preview-btn").addEventListener("click", () => {
       state.selectedSessionIds = null;
@@ -659,6 +693,7 @@
     try {
       const bootstrap = await apiRequest("/api/bootstrap");
       state.bootstrap = bootstrap;
+      renderDemoBanner(Boolean(bootstrap.demo_mode));
       state.outputFormat = bootstrap.settings.preferences.output_format || "slack";
       setOutputFormat(state.outputFormat);
       if (["en", "es"].includes(bootstrap.settings.preferences.language)) {
