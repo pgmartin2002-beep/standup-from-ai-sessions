@@ -164,4 +164,15 @@ Append-only engineering log recording meaningful milestones, decisions, and Spec
   - Implemented deterministic offline `DemoOfflineProvider` (`ProviderId.DEMO_MOCK`, `ProviderCategory.DEMO`) with `en`/`es`/fallback localization, `[inferred]` prose-only marking, and full redaction guardrail + residual-secret masking conformance.
   - Wired `--demo` CLI flag, strict host-machine isolation in `StandupWebService` (in-memory settings/state/credentials, `git_snapshots_override` in `enrich_sessions`, zero disk/keyring/subprocess access), `POST /api/demo/reset`, and persistent Demo Mode UI banner with Reset Demo button.
   - Added unit and reusable offline E2E verification tests (`211 passed` across Specs 001–007, 0 regressions).
-- **Next:** Commit and push `007-demo-mode` and open Pull Request to merge into `main`, then proceed to Spec 008 (`github-integration`).
+- **Next:** Commit and push `007-demo-mode` and open Pull Request to merge into `main`, then proceed to Spec 008 (`packaging-and-release`).
+
+## 2026-12-24 — Spec 008 (`008-packaging-and-release`) implemented
+- **Agent / Contributor:** GitHub Copilot CLI
+- **Branch / Spec:** `008-packaging-and-release` / `specs/008-packaging-and-release`
+- **Done:**
+  - Completed Spec Kit flow (`specify` → `plan` → `tasks` → `analyze` → `implement` → `converge`) for `specs/008-packaging-and-release/`.
+  - Enriched `pyproject.toml` PEP 621 metadata, added `src/standup_ai/version.py` (`get_version()`, `extract_release_notes()`), re-exported `__version__`, and added `--version` / `-V` plus `check_runtime_version()` (actionable Windows Python 3.11+ guidance) to `src/standup_ai/cli.py`.
+  - Fixed a live `--demo` bug caught during screenshot capture in `src/standup_ai/web/service.py` (`_InMemoryCredentialStore` used `ref.service_name`/`ref.account_name` instead of `ref.service`/`ref.account`) and exported `STATIC_DIR` in `src/standup_ai/web/app.py`.
+  - Captured 100% anonymized `--demo` UI screenshots (`docs/screenshots/demo-sessions-preview.png`, `docs/screenshots/demo-standup-draft.png`) and wrote the full newcomer-friendly `README.md` (single-command Windows install/launch/update/uninstall, `%APPDATA%\standup-from-ai-sessions` and Windows Credential Manager cleanup, Demo Mode, privacy, optional sources, troubleshooting).
+  - Added `CHANGELOG.md`, Windows PR CI (`.github/workflows/ci.yml`), versioned release workflow (`.github/workflows/release.yml`), clean-Windows verification checklist (`docs/release-verification.md`), and `tests/test_packaging_and_release.py` (`225 passed`, isolated wheel install outside repo verified).
+- **Next:** Commit and push `008-packaging-and-release` and open Pull Request to merge into `main`, then proceed to Spec 009 (`optional-github-integration`).

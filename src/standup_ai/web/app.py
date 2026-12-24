@@ -26,7 +26,8 @@ from standup_ai.web.schemas import (
 from standup_ai.web.security import LocalSecurityMiddleware
 from standup_ai.web.service import StandupWebService
 
-_STATIC_DIR = Path(__file__).resolve().parent / "static"
+STATIC_DIR = Path(__file__).resolve().parent / "static"
+_STATIC_DIR = STATIC_DIR
 
 
 def create_app(

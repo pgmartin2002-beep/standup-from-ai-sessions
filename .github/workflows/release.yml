@@ -1,0 +1,84 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to build and publish (e.g., v0.1.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-publish:
+    name: Build & Publish Windows-Verified Release
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install build and test tools
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip build
+          python -m pip install -e ".[dev]"
+
+      - name: Resolve and validate release version parity
+        id: version
+        shell: pwsh
+        run: |
+          $tag = if ("${{ github.event_name }}" -eq "workflow_dispatch") { "${{ inputs.tag }}" } else { "${{ github.ref_name }}" }
+          $expected = $tag.TrimStart("v")
+          python -c "import tomllib, pathlib, sys; from standup_ai.version import extract_release_notes_from_file, get_version; expected = sys.argv[1]; pyproject_ver = tomllib.loads(pathlib.Path('pyproject.toml').read_text(encoding='utf-8'))['project']['version']; pkg_ver = get_version(); assert pyproject_ver == expected, f'pyproject.toml ({pyproject_ver}) != tag ({expected})'; assert pkg_ver == expected, f'package version ({pkg_ver}) != tag ({expected})'; notes = extract_release_notes_from_file(pathlib.Path('CHANGELOG.md'), expected); pathlib.Path('release-notes.md').write_text(notes + '\n', encoding='utf-8'); print(f'Verified version {expected}')" $expected
+          "tag=$tag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "version=$expected" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+
+      - name: Run full test suite on Windows
+        shell: pwsh
+        run: pytest
+
+      - name: Build wheel and sdist
+        shell: pwsh
+        run: python -m build --outdir dist
+
+      - name: Smoke-test built wheel in isolated environment
+        shell: pwsh
+        run: |
+          $tmp = Join-Path $env:RUNNER_TEMP "standup-ai-release-smoke"
+          if (Test-Path $tmp) { Remove-Item -Recurse -Force $tmp }
+          New-Item -ItemType Directory -Path $tmp | Out-Null
+          $wheel = Get-ChildItem "dist\*.whl" | Select-Object -First 1
+          python -m venv "$tmp\venv"
+          & "$tmp\venv\Scripts\python.exe" -m pip install --quiet $wheel.FullName
+          Push-Location $tmp
+          try {
+            $verOut = & "$tmp\venv\Scripts\standup-ai.exe" --version
+            if ($verOut.Trim() -ne "standup-ai ${{ steps.version.outputs.version }}") {
+              throw "Unexpected CLI version output: $verOut"
+            }
+            & "$tmp\venv\Scripts\python.exe" -c "from standup_ai.demo import load_demo_dataset; from standup_ai.web.app import STATIC_DIR; assert (STATIC_DIR / 'index.html').is_file(); ds = load_demo_dataset(); assert ds.claude_projects_dir.is_dir() and ds.copilot_home_dir.is_dir(); print('RELEASE_WHEEL_OK')"
+          }
+          finally {
+            Pop-Location
+          }
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          name: "standup-from-ai-sessions ${{ steps.version.outputs.tag }}"
+          body_path: release-notes.md
+          files: |
+            dist/*.whl
+            dist/*.tar.gz

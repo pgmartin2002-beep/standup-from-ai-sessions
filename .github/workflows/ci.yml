@@ -1,0 +1,56 @@
+name: Windows CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test-windows:
+    name: Windows (Python ${{ matrix.python-version }})
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install package and dev dependencies
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+
+      - name: Run automated test suite
+        shell: pwsh
+        run: pytest
+
+      - name: Verify clean wheel install and bundled assets outside repo
+        shell: pwsh
+        run: |
+          $tmp = Join-Path $env:RUNNER_TEMP "standup-ai-wheel-smoke-${{ matrix.python-version }}"
+          if (Test-Path $tmp) { Remove-Item -Recurse -Force $tmp }
+          New-Item -ItemType Directory -Path $tmp | Out-Null
+          python -m pip wheel . --no-deps --wheel-dir "$tmp\dist"
+          $wheel = Get-ChildItem "$tmp\dist\*.whl" | Select-Object -First 1
+          python -m venv "$tmp\venv"
+          & "$tmp\venv\Scripts\python.exe" -m pip install --quiet $wheel.FullName
+          Push-Location $tmp
+          try {
+            & "$tmp\venv\Scripts\standup-ai.exe" --version
+            & "$tmp\venv\Scripts\python.exe" -m standup_ai --version
+            & "$tmp\venv\Scripts\python.exe" -c "from standup_ai.demo import load_demo_dataset; from standup_ai.web.app import STATIC_DIR; assert (STATIC_DIR / 'index.html').is_file(); assert (STATIC_DIR / 'styles.css').is_file(); assert (STATIC_DIR / 'app.js').is_file(); ds = load_demo_dataset(); assert ds.claude_projects_dir.is_dir() and ds.copilot_home_dir.is_dir() and len(ds.default_allowlist) >= 1; print('WHEEL_ASSETS_OK')"
+          }
+          finally {
+            Pop-Location
+          }

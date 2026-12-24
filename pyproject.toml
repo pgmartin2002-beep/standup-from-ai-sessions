@@ -5,8 +5,26 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "standup-from-ai-sessions"
 version = "0.1.0"
-description = "Local AI coding session readers, privacy pipeline, and local standup web UI"
+description = "Draft your daily standup from local AI coding sessions (Claude Code & Copilot CLI), local Git, and optional sources."
+readme = "README.md"
+license = { text = "MIT" }
 requires-python = ">=3.11"
+authors = [
+    { name = "standup-from-ai-sessions contributors" },
+]
+keywords = ["standup", "ai", "claude-code", "copilot-cli", "developer-tools", "windows"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Environment :: Web Environment",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: Microsoft :: Windows",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development",
+]
 dependencies = [
     "fastapi>=0.115",
     "keyring>=25.0",
@@ -15,6 +33,12 @@ dependencies = [
     "tzlocal>=5.0",
     "uvicorn>=0.30",
 ]
+
+[project.urls]
+Homepage = "https://github.com/pgmartin2002-beep/standup-from-ai-sessions"
+Repository = "https://github.com/pgmartin2002-beep/standup-from-ai-sessions"
+Issues = "https://github.com/pgmartin2002-beep/standup-from-ai-sessions/issues"
+Changelog = "https://github.com/pgmartin2002-beep/standup-from-ai-sessions/blob/main/CHANGELOG.md"
 
 [project.scripts]
 standup-ai = "standup_ai.cli:main"
