@@ -133,3 +133,13 @@ Append-only engineering log recording meaningful milestones, decisions, and Spec
 - **Branch / Spec:** `004-llm-provider-adapters` / `specs/004-llm-provider-adapters`
 - **Done:** PR #10 merged to `main` (merge commit `4e663fb`); updated roadmap statuses for Specs 002–004 to reflect their merges.
 - **Next:** Await the user's decision on whether to start Spec 005.
+
+## 2026-12-24 — Spec 005 (`005-standup-draft-and-formatting`) implemented
+- **Agent / Contributor:** GitHub Copilot CLI
+- **Branch / Spec:** `005-standup-draft-and-formatting` / `specs/005-standup-draft-and-formatting`
+- **Done:**
+  - Completed Spec Kit flow (`specify` → `plan` → `tasks` → `analyze` → `implement` → `converge`) for `specs/005-standup-draft-and-formatting/`.
+  - Implemented `src/standup_ai/draft/` (`models.py`, `localization.py`, `prompt_builder.py`, `postprocess.py`, `formatter.py`, `generator.py`) delivering 4-block standup drafts, deterministic evidence certainty ceilings, mandatory `[inferred]` marking, ticket grouping, hard 6-line block caps, sparse-source empty-block guiding questions, cross-language output (`en`/`es`/custom), customizable templates, and instantaneous zero-LLM Slack `mrkdwn` / Microsoft Teams Markdown rendering.
+  - Extended `src/standup_ai/config.py` with atomic, secret-rejecting `StandupPreferences` persistence; persisted only `last_generated_at` in `state.json` (never draft text) and never auto-posted.
+  - Added 24 unit and integration tests (`187 passed` total across Specs 001–005, 0 regressions).
+- **Next:** Open Pull Request to merge `005-standup-draft-and-formatting` into `main`, then proceed to Spec 006 (`local-web-ui`).
