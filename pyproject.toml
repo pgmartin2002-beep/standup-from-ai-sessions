@@ -5,20 +5,28 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "standup-from-ai-sessions"
 version = "0.1.0"
-description = "Local AI coding session readers and standup time-window utilities"
+description = "Local AI coding session readers, privacy pipeline, and local standup web UI"
 requires-python = ">=3.11"
 dependencies = [
+    "fastapi>=0.115",
     "keyring>=25.0",
     "PyYAML>=6.0",
     "tzdata>=2024.1",
     "tzlocal>=5.0",
+    "uvicorn>=0.30",
 ]
 
+[project.scripts]
+standup-ai = "standup_ai.cli:main"
+
 [project.optional-dependencies]
-dev = ["pytest>=8.0"]
+dev = ["httpx>=0.27", "pytest>=8.0"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+"standup_ai.web" = ["static/*.html", "static/*.css", "static/*.js"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -429,3 +429,94 @@ def save_standup_preferences(
             except FileNotFoundError:
                 pass
     return path
+
+
+def _working_schedule_path(config_path: Path | None) -> Path:
+    return config_path or default_config_dir() / "schedule.json"
+
+
+def load_working_schedule(
+    config_path: Path | None = None,
+) -> tuple[WorkingSchedule, tuple[IngestionWarning, ...]]:
+    """Load non-secret WorkingSchedule from disk, rejecting any secret key or value."""
+    from datetime import date
+    from standup_ai.models import WorkingSchedule
+
+    path = _working_schedule_path(config_path)
+    if not path.exists():
+        return WorkingSchedule(), ()
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError):
+        return WorkingSchedule(), (_warning(WarningCode.INVALID_CONFIG_FILE, path),)
+    if not isinstance(data, dict) or _contains_secret_key(data) or _contains_secret_value(data):
+        return WorkingSchedule(), (_warning(WarningCode.INVALID_CONFIG_FILE, path),)
+    try:
+        raw_days = data.get("working_days", [0, 1, 2, 3, 4])
+        if not isinstance(raw_days, list) or any(
+            type(day) is not int or day < 0 or day > 6 for day in raw_days
+        ):
+            raise ValueError("working_days must be a list of integers 0..6")
+        raw_tz = data.get("timezone")
+        if raw_tz is not None and not isinstance(raw_tz, str):
+            raise ValueError("timezone must be a string")
+        raw_holidays = data.get("holidays", [])
+        if not isinstance(raw_holidays, list) or any(
+            not isinstance(item, str) for item in raw_holidays
+        ):
+            raise ValueError("holidays must be a list of ISO date strings")
+        parsed_holidays = frozenset(date.fromisoformat(item) for item in raw_holidays)
+        kwargs: dict[str, object] = {
+            "working_days": frozenset(raw_days),
+            "holidays": parsed_holidays,
+        }
+        if raw_tz:
+            kwargs["timezone"] = raw_tz
+        return WorkingSchedule(**kwargs), ()  # type: ignore[arg-type]
+    except (TypeError, ValueError):
+        return WorkingSchedule(), (_warning(WarningCode.INVALID_CONFIG_FILE, path),)
+
+
+def save_working_schedule(
+    schedule: WorkingSchedule,
+    config_path: Path | None = None,
+) -> Path:
+    """Persist non-secret WorkingSchedule atomically, refusing embedded secrets."""
+    from standup_ai.models import WorkingSchedule
+
+    if not isinstance(schedule, WorkingSchedule):
+        raise TypeError("schedule must be a WorkingSchedule instance")
+
+    payload: dict[str, object] = {
+        "working_days": sorted(schedule.working_days),
+        "timezone": schedule.timezone,
+        "holidays": sorted(day.isoformat() for day in schedule.holidays),
+    }
+    if _contains_secret_key(payload) or _contains_secret_value(payload):
+        raise ValueError("working schedule cannot contain secret fields or values")
+
+    path = _working_schedule_path(config_path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary_path: str | None = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            dir=path.parent,
+            prefix=f".{path.name}.",
+            suffix=".tmp",
+            delete=False,
+        ) as handle:
+            temporary_path = handle.name
+            json.dump(payload, handle, ensure_ascii=False, sort_keys=True)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(temporary_path, path)
+        temporary_path = None
+    finally:
+        if temporary_path is not None:
+            try:
+                os.unlink(temporary_path)
+            except FileNotFoundError:
+                pass
+    return path
