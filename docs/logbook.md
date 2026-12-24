@@ -127,3 +127,9 @@ Append-only engineering log recording meaningful milestones, decisions, and Spec
   - Implemented `detect_local_providers`/`detect_providers` (explicit-choice rule when ≥2 authenticated CLIs are available) and `create_provider()` factory, plus `load_provider_config`/`save_provider_config` in `config.py`.
   - Added comprehensive unit and cross-provider contract conformance tests (`159 passed`, 0 regressions across Specs 001–004).
 - **Next:** Run `/speckit-converge`, commit implementation on `004-llm-provider-adapters`, and open a Pull Request.
+
+## 2026-12-24 — Spec 004 merged
+- **Agent / Contributor:** GitHub Copilot CLI
+- **Branch / Spec:** `004-llm-provider-adapters` / `specs/004-llm-provider-adapters`
+- **Done:** PR #10 merged to `main` (merge commit `4e663fb`); updated roadmap statuses for Specs 002–004 to reflect their merges.
+- **Next:** Await the user's decision on whether to start Spec 005.
