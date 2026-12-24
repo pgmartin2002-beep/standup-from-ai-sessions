@@ -1,0 +1,2 @@
+{"id":"demo-cp-ops-1","type":"user.message","timestamp":"2026-03-18T16:40:00Z","data":{"content":"Walk through possible causes of the OPS-99 nightly warehouse timeout alert and suggest what to check with the SRE team tomorrow."}}
+{"id":"demo-cp-ops-2","type":"assistant.message","timestamp":"2026-03-18T16:46:00Z","data":{"content":"Likely caused by overlapping vacuum and export jobs; suggest checking connection pool metrics with SRE."}}

@@ -78,6 +78,7 @@ class ProviderDetectionDTO(BaseModel):
 
 class BootstrapResponseDTO(BaseModel):
     onboarding_required: bool
+    demo_mode: bool = False
     settings: SettingsResponseDTO
     discovered_workspaces: WorkspaceDiscoveryDTO
     providers: ProviderDetectionDTO
@@ -157,6 +158,7 @@ class PreviewRequest(BaseModel):
 
 
 class StandupPreviewDTO(BaseModel):
+    demo_mode: bool = False
     time_window: TimeWindowDTO
     last_generated_at: str | None = None
     searched_paths: list[str] = Field(default_factory=list)

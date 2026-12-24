@@ -1,0 +1,5 @@
+workspace:
+  path: C:\demo-workspace\acme-payments
+repository: acme/payments-service
+branch: feat/AUTH-412-token-rotation
+summary: AUTH-412 Verify OAuth refresh token rotation tests and PR readiness

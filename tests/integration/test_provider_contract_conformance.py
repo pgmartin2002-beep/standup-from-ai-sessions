@@ -125,12 +125,17 @@ def test_all_providers_produce_identical_standup_draft_structure(provider_id: Pr
     assert response.provider_id is provider_id
     assert response.within_budget is True
     assert response.residual_secrets_masked >= 1
-    assert response.draft.completed_yesterday[0].text == "Completed contract conformance suite"
     assert response.draft.ai_specific_notes[0].evidence_category == "applied_validated"
-    # Verify the residual password was masked with **** before transmission
-    assert transmitted
-    assert "LeakyPassword42" not in transmitted[0]
-    assert "****" in transmitted[0]
+    if provider_id is ProviderId.DEMO_MOCK:
+        assert not transmitted
+        assert "LeakyPassword42" not in response.draft.completed_yesterday[0].text
+        assert "****" in response.draft.completed_yesterday[0].text
+    else:
+        assert response.draft.completed_yesterday[0].text == "Completed contract conformance suite"
+        # Verify the residual password was masked with **** before transmission
+        assert transmitted
+        assert "LeakyPassword42" not in transmitted[0]
+        assert "****" in transmitted[0]
 
 
 @pytest.mark.parametrize("provider_id", list(ProviderId))
@@ -151,7 +156,10 @@ def test_all_providers_reject_unredacted_payload(provider_id: ProviderId) -> Non
     assert calls == []
 
 
-@pytest.mark.parametrize("provider_id", list(ProviderId))
+@pytest.mark.parametrize(
+    "provider_id",
+    [pid for pid in ProviderId if pid is not ProviderId.DEMO_MOCK],
+)
 def test_all_providers_fail_fast_without_retry_on_malformed_output(provider_id: ProviderId) -> None:
     calls: list[int] = []
     provider = _build_provider(provider_id, output_text="{broken json", call_counter=calls)

@@ -1,0 +1,5 @@
+workspace:
+  path: C:\demo-workspace\acme-platform
+repository: acme/platform-rfc
+branch: spike/PLAT-205-redis-cache
+summary: PLAT-205 Research Redis TTL invalidation options for idempotency keys

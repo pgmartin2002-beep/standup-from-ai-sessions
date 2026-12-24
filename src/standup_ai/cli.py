@@ -58,6 +58,14 @@ def build_parser() -> argparse.ArgumentParser:
         default=None,
         help="Override the local Copilot CLI home directory.",
     )
+    parser.add_argument(
+        "--demo",
+        action="store_true",
+        help=(
+            "Run in isolated Demo Mode with bundled anonymized synthetic data "
+            "(zero setup, zero real files read or written)."
+        ),
+    )
     return parser
 
 
@@ -120,21 +128,29 @@ def main(
     launch_token = generate_launch_token()
     launch_url = build_launch_url(assigned_port, launch_token)
 
-    default_paths = resolve_default_paths()
-    paths = SessionSourcePaths(
-        claude_projects_dir=args.claude_dir or default_paths.claude_projects_dir,
-        copilot_home_dir=args.copilot_home or default_paths.copilot_home_dir,
-    )
-    service = StandupWebService(
-        config_dir=args.config_dir,
-        paths=paths,
-    )
+    if args.demo:
+        service = StandupWebService(demo_mode=True)
+    else:
+        default_paths = resolve_default_paths()
+        paths = SessionSourcePaths(
+            claude_projects_dir=args.claude_dir or default_paths.claude_projects_dir,
+            copilot_home_dir=args.copilot_home or default_paths.copilot_home_dir,
+        )
+        service = StandupWebService(
+            config_dir=args.config_dir,
+            paths=paths,
+        )
     app = create_app(
         port=assigned_port,
         launch_token=launch_token,
         service=service,
     )
 
+    if args.demo:
+        print(
+            "standup-ai DEMO MODE active (bundled synthetic data, offline mock synthesizer, "
+            "zero real files read or written)"
+        )
     print(f"standup-ai local server listening on http://{LOOPBACK_HOST}:{assigned_port}")
     print(f"Open in browser: {launch_url}")
     print("Press Ctrl+C to stop.")

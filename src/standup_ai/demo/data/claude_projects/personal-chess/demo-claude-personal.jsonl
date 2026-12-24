@@ -1,0 +1,2 @@
+{"type":"user","uuid":"demo-personal-u1","session_id":"demo-claude-personal","cwd":"C:\\demo-personal\\weekend-chess-bot","timestamp":"2026-03-18T20:00:00Z","message":{"role":"user","content":"Improve opening book evaluation for my personal weekend chess bot."}}
+{"type":"assistant","uuid":"demo-personal-a1","timestamp":"2026-03-18T20:05:00Z","message":{"role":"assistant","content":[{"type":"text","text":"Updated chess opening weights for your personal project."}]}}

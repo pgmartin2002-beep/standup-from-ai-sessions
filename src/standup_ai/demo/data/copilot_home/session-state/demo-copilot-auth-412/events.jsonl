@@ -1,0 +1,3 @@
+{"id":"demo-cp-auth-1","type":"user.message","timestamp":"2026-03-18T11:10:00Z","data":{"content":"Run integration checks for AUTH-412 refresh token rotation and verify replay protection edge cases before merging PR #418."}}
+{"id":"demo-cp-auth-2","type":"tool.execution_start","timestamp":"2026-03-18T11:14:00Z","data":{"toolName":"edit","arguments":{"file_path":"tests/test_token_rotator.py"}}}
+{"id":"demo-cp-auth-3","type":"assistant.message","timestamp":"2026-03-18T11:20:00Z","data":{"content":"Added replay-window regression case to tests/test_token_rotator.py; all AUTH-412 tests pass."}}

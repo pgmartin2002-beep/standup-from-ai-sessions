@@ -111,4 +111,11 @@ def create_app(
         except (ValueError, TypeError, TemplateValidationError) as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
 
+    @app.post("/api/demo/reset", response_model=BootstrapResponseDTO)
+    def api_demo_reset() -> BootstrapResponseDTO:
+        try:
+            return web_service.reset_demo()
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
     return app

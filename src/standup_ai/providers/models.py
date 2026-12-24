@@ -19,6 +19,7 @@ class ProviderCategory(str, Enum):
     AGENT_CLI = "agent_cli"
     DIRECT_API = "direct_api"
     LOCAL_MODEL = "local_model"
+    DEMO = "demo"
 
 
 class ProviderId(str, Enum):
@@ -29,6 +30,7 @@ class ProviderId(str, Enum):
     GITHUB_MODELS = "github_models"
     OPENAI_COMPATIBLE = "openai_compatible"
     OLLAMA = "ollama"
+    DEMO_MOCK = "demo_mock"
 
 
 class AvailabilityState(str, Enum):
@@ -58,6 +60,7 @@ PROVIDER_CATEGORIES: dict[ProviderId, ProviderCategory] = {
     ProviderId.GITHUB_MODELS: ProviderCategory.DIRECT_API,
     ProviderId.OPENAI_COMPATIBLE: ProviderCategory.DIRECT_API,
     ProviderId.OLLAMA: ProviderCategory.LOCAL_MODEL,
+    ProviderId.DEMO_MOCK: ProviderCategory.DEMO,
 }
 
 

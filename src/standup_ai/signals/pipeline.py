@@ -3,6 +3,7 @@ from __future__ import annotations
 import re
 from datetime import datetime
 
+from standup_ai.ingestion.paths import normalize_workspace_path
 from standup_ai.models import AgentType, IngestionWarning, WarningCode
 from standup_ai.privacy.models import PrivacyPipelineResult
 from standup_ai.privacy.redactor import redact_text
@@ -20,7 +21,7 @@ from standup_ai.signals.tickets import (
     DEFAULT_TICKET_PATTERN,
     match_session_ticket,
 )
-from standup_ai.sources.contract import OptionalSourceResult
+from standup_ai.sources.contract import OptionalSourceResult, SourceStatus
 
 _CATEGORY_PRECEDENCE = {
     EvidenceCategory.APPLIED_VALIDATED: 0,
@@ -76,14 +77,41 @@ def enrich_sessions(
     external_merge_signals: tuple[ExternalMergeSignal, ...] = (),
     ticket_pattern: str = DEFAULT_TICKET_PATTERN,
     git_timeout_seconds: float = 2.0,
+    git_snapshots_override: dict[str, LocalGitWorkspaceSnapshot] | None = None,
 ) -> EnrichmentReport:
-    git_source = inspect_local_git_workspaces(
-        tuple(session.workspace_path for session in privacy_result.sessions),
-        privacy_result.time_window,
-        enabled=enable_local_git,
-        command_timeout_seconds=git_timeout_seconds,
-        ticket_pattern=ticket_pattern,
-    )
+    if git_snapshots_override is not None:
+        if not enable_local_git:
+            git_source: OptionalSourceResult[LocalGitWorkspaceSnapshot] = OptionalSourceResult(
+                source_id="local_git",
+                status=SourceStatus.SKIPPED,
+                skip_reason="Local Git enrichment is disabled.",
+            )
+        else:
+            matched: list[LocalGitWorkspaceSnapshot] = []
+            seen_keys: set[str] = set()
+            for session in privacy_result.sessions:
+                if not session.workspace_path:
+                    continue
+                norm = normalize_workspace_path(session.workspace_path)
+                if norm in seen_keys:
+                    continue
+                seen_keys.add(norm)
+                snap = git_snapshots_override.get(norm)
+                if snap is not None:
+                    matched.append(snap)
+            git_source = OptionalSourceResult(
+                source_id="local_git",
+                status=SourceStatus.OK,
+                items=tuple(matched),
+            )
+    else:
+        git_source = inspect_local_git_workspaces(
+            tuple(session.workspace_path for session in privacy_result.sessions),
+            privacy_result.time_window,
+            enabled=enable_local_git,
+            command_timeout_seconds=git_timeout_seconds,
+            ticket_pattern=ticket_pattern,
+        )
     snapshots = _source_items(git_source)
     evidence = classify_session_evidence(
         privacy_result,
