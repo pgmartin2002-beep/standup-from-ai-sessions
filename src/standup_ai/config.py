@@ -307,3 +307,125 @@ def save_provider_config(config: object, config_path: Path | None = None) -> Pat
             except FileNotFoundError:
                 pass
     return path
+
+
+@dataclass(frozen=True)
+class StandupPreferences:
+    """Persisted non-secret user preferences for standup draft generation and formatting."""
+
+    language: str = "en"
+    output_format: str = "teams"
+    custom_template: object | None = None
+
+    def __post_init__(self) -> None:
+        from standup_ai.draft.models import OutputFormat, StandupTemplate, validate_template
+
+        if not isinstance(self.language, str) or not self.language.strip():
+            raise ValueError("StandupPreferences.language must be a non-empty string")
+        object.__setattr__(self, "language", self.language.strip())
+
+        fmt = (
+            self.output_format
+            if isinstance(self.output_format, OutputFormat)
+            else OutputFormat(str(self.output_format).strip().lower())
+        )
+        object.__setattr__(self, "output_format", fmt)
+
+        if self.custom_template is not None:
+            if not isinstance(self.custom_template, StandupTemplate):
+                raise TypeError("StandupPreferences.custom_template must be a StandupTemplate or None")
+            validate_template(self.custom_template)
+
+
+def _standup_preferences_path(config_path: Path | None) -> Path:
+    return config_path or default_config_dir() / "standup_preferences.json"
+
+
+def load_standup_preferences(
+    config_path: Path | None = None,
+) -> tuple[StandupPreferences, tuple[IngestionWarning, ...]]:
+    """Load non-secret StandupPreferences from disk, rejecting any secret key or value."""
+    from standup_ai.draft.models import OutputFormat, StandupTemplate, TemplateValidationError
+
+    path = _standup_preferences_path(config_path)
+    if not path.exists():
+        return StandupPreferences(), ()
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError):
+        return StandupPreferences(), (_warning(WarningCode.INVALID_CONFIG_FILE, path),)
+    if _contains_secret_key(data) or _contains_secret_value(data):
+        return StandupPreferences(), (_warning(WarningCode.SECRET_REJECTED_IN_CONFIG, path),)
+    try:
+        if not isinstance(data, dict):
+            raise ValueError("standup preferences root must be an object")
+        allowed = {"language", "output_format", "custom_template"}
+        if set(data) - allowed:
+            raise ValueError("standup preferences contain unsupported fields")
+        language = data.get("language", "en")
+        output_format = OutputFormat(data.get("output_format", "teams"))
+        raw_template = data.get("custom_template")
+        custom_template = (
+            StandupTemplate.from_dict(raw_template) if raw_template is not None else None
+        )
+        return (
+            StandupPreferences(
+                language=language,
+                output_format=output_format,
+                custom_template=custom_template,
+            ),
+            (),
+        )
+    except (KeyError, TypeError, ValueError, TemplateValidationError):
+        return StandupPreferences(), (_warning(WarningCode.INVALID_CONFIG_FILE, path),)
+
+
+def save_standup_preferences(
+    preferences: StandupPreferences,
+    config_path: Path | None = None,
+) -> Path:
+    """Persist non-secret StandupPreferences atomically, refusing embedded secrets or invalid templates."""
+    from standup_ai.draft.models import StandupTemplate, validate_template
+
+    if not isinstance(preferences, StandupPreferences):
+        raise TypeError("preferences must be a StandupPreferences instance")
+
+    template_dict = None
+    if preferences.custom_template is not None:
+        assert isinstance(preferences.custom_template, StandupTemplate)
+        validate_template(preferences.custom_template)
+        template_dict = preferences.custom_template.to_dict()
+
+    payload: dict[str, object] = {
+        "language": preferences.language,
+        "output_format": preferences.output_format.value,
+        "custom_template": template_dict,
+    }
+    if _contains_secret_key(payload) or _contains_secret_value(payload):
+        raise ValueError("standup preferences cannot contain secret fields or values")
+
+    path = _standup_preferences_path(config_path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary_path: str | None = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            dir=path.parent,
+            prefix=f".{path.name}.",
+            suffix=".tmp",
+            delete=False,
+        ) as handle:
+            temporary_path = handle.name
+            json.dump(payload, handle, ensure_ascii=False, sort_keys=True)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(temporary_path, path)
+        temporary_path = None
+    finally:
+        if temporary_path is not None:
+            try:
+                os.unlink(temporary_path)
+            except FileNotFoundError:
+                pass
+    return path
