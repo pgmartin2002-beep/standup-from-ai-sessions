@@ -36,9 +36,9 @@ Spec 004 has no dependencies, so it can be developed in parallel with 001–002.
 | # | Target Spec Name | Scope | Depends On | Status |
 |---|---|---|---|---|
 | 001 | `session-readers-and-time-window` | Claude Code & Copilot CLI parsers + time window calculation | — | Implemented and validated |
-| 002 | `workspace-privacy-and-redaction` | Workspace allowlist/denylist, local JSONL compaction, secret redaction | 001 | Implementation complete; pending review |
-| 003 | `local-git-and-deterministic-signals` | Local Git reader, applied vs. pending-review heuristics, ticket matching, de-duplication | 001, 002 | Implemented — pending review |
-| 004 | `llm-provider-adapters` | Pluggable LLM provider contract + Copilot CLI, Claude CLI, API key, Ollama adapters | — | Implemented — pending review |
+| 002 | `workspace-privacy-and-redaction` | Workspace allowlist/denylist, local JSONL compaction, secret redaction | 001 | Implemented and merged |
+| 003 | `local-git-and-deterministic-signals` | Local Git reader, applied vs. pending-review heuristics, ticket matching, de-duplication | 001, 002 | Implemented and merged |
+| 004 | `llm-provider-adapters` | Pluggable LLM provider contract + Copilot CLI, Claude CLI, API key, Ollama adapters | — | Implemented and merged (PR #10) |
 | 005 | `standup-draft-and-formatting` | 4-block draft generation, `[inferred]` tagging, Slack/Teams formatting, language & template | 003, 004 | Pending |
 | 006 | `local-web-ui` | Local CLI + `127.0.0.1` web UI (onboarding, session checkboxes, payload preview, editor, copy, empty states) | 001–005 | Pending |
 | 007 | `demo-mode` | `--demo` mode with bundled synthetic sessions and data + end-to-end verification | 006 | Pending |
