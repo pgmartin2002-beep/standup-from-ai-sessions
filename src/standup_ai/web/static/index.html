@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Standup from AI Sessions (Local)</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>Standup from AI Sessions</h1>
+      <span class="badge badge-local">127.0.0.1 Local Only &bull; Private by Default</span>
+    </div>
+    <div class="topbar-actions">
+      <span id="last-generated-badge" class="meta-text">Last generated: Never</span>
+      <button id="open-settings-btn" class="btn btn-secondary" type="button">Settings</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="global-banner" class="banner hidden" role="alert"></div>
+
+    <!-- Token Missing Screen -->
+    <section id="auth-error-view" class="card hidden">
+      <h2>Local Session Token Required</h2>
+      <p>
+        This local web UI requires the per-launch security token printed in your terminal.
+        Please open the exact URL displayed by <code>standup-ai</code>.
+      </p>
+    </section>
+
+    <!-- Onboarding Wizard -->
+    <section id="onboarding-view" class="card hidden">
+      <div class="section-header">
+        <div>
+          <h2>Welcome — First-Run Privacy &amp; Setup</h2>
+          <p class="muted">
+            Configure your workspace allowlist, working schedule, and LLM provider.
+            Nothing leaves your machine until you inspect the redacted payload and click Generate.
+          </p>
+        </div>
+      </div>
+
+      <div class="wizard-grid">
+        <div class="wizard-step">
+          <h3>1. Workspace Allowlist &amp; Denylist</h3>
+          <p class="muted">
+            Only sessions inside allowlisted workspaces will be opened. Discovered local roots:
+          </p>
+          <div id="onboarding-discovered-list" class="checkbox-list"></div>
+          <label class="field">
+            <span>Additional Allowlist Paths (one per line, Windows or POSIX)</span>
+            <textarea id="onboarding-allowlist-extra" rows="3" placeholder="C:\workspace\work-project"></textarea>
+          </label>
+          <label class="field">
+            <span>Denylist Exclusions (optional, one per line)</span>
+            <textarea id="onboarding-denylist" rows="2" placeholder="C:\workspace\work-project\personal-scratch"></textarea>
+          </label>
+        </div>
+
+        <div class="wizard-step">
+          <h3>2. Time Window Settings</h3>
+          <div class="field">
+            <span>Working Days</span>
+            <div id="onboarding-working-days" class="weekday-row"></div>
+          </div>
+          <label class="field">
+            <span>Timezone (IANA)</span>
+            <input id="onboarding-timezone" type="text" placeholder="Europe/Madrid or UTC" />
+          </label>
+          <label class="field">
+            <span>Holidays (optional, YYYY-MM-DD separated by commas or newlines)</span>
+            <textarea id="onboarding-holidays" rows="2" placeholder="2026-12-25, 2027-01-01"></textarea>
+          </label>
+        </div>
+
+        <div class="wizard-step">
+          <h3>3. LLM Provider</h3>
+          <div id="onboarding-provider-list" class="provider-list"></div>
+          <label class="field">
+            <span>Model (optional override)</span>
+            <input id="onboarding-model" type="text" placeholder="Leave blank for provider default" />
+          </label>
+          <label class="field">
+            <span>Base URL / CLI Path (optional)</span>
+            <input id="onboarding-base-url" type="text" placeholder="http://127.0.0.1:11434 (Ollama) or CLI path" />
+          </label>
+          <label class="field hidden" id="onboarding-apikey-wrap">
+            <span>API Key (stored only in OS Credential Manager, never in config JSON)</span>
+            <input id="onboarding-apikey" type="password" autocomplete="off" placeholder="Paste API key to store securely" />
+          </label>
+        </div>
+      </div>
+
+      <div class="actions-row">
+        <button id="onboarding-save-btn" class="btn btn-primary" type="button">Save &amp; Continue to Preview</button>
+      </div>
+    </section>
+
+    <!-- Main Standup Workspace -->
+    <section id="workspace-view" class="hidden">
+      <!-- Controls & Time Window -->
+      <div class="card controls-card">
+        <div class="controls-row">
+          <label class="field inline-field">
+            <span>Time Window</span>
+            <select id="window-mode-select">
+              <option value="previous_working_day">Previous working day (default)</option>
+              <option value="last_24h">Last 24 hours</option>
+              <option value="last_48h">Last 48 hours</option>
+              <option value="last_72h">Last 72 hours</option>
+              <option value="since_last_generated">Since last generated standup</option>
+              <option value="custom">Custom range</option>
+            </select>
+          </label>
+
+          <div id="custom-window-inputs" class="custom-range hidden">
+            <label class="field inline-field">
+              <span>Start (ISO)</span>
+              <input id="custom-start-input" type="datetime-local" />
+            </label>
+            <label class="field inline-field">
+              <span>End (ISO)</span>
+              <input id="custom-end-input" type="datetime-local" />
+            </label>
+          </div>
+
+          <label class="checkbox-inline">
+            <input id="enable-local-git-checkbox" type="checkbox" checked />
+            <span>Include Local Git signals</span>
+          </label>
+
+          <button id="refresh-preview-btn" class="btn btn-secondary" type="button">Refresh Preview</button>
+        </div>
+        <div id="active-window-summary" class="meta-text"></div>
+      </div>
+
+      <!-- Optional Sources Status -->
+      <div class="card">
+        <div class="section-header">
+          <h2>Data Sources &amp; Warnings</h2>
+        </div>
+        <div id="sources-status-list" class="sources-grid"></div>
+        <details id="warnings-details" class="hidden">
+          <summary id="warnings-summary">Warnings</summary>
+          <ul id="warnings-list" class="warnings-list"></ul>
+        </details>
+      </div>
+
+      <!-- Matched Sessions + Checkboxes -->
+      <div class="card">
+        <div class="section-header">
+          <div>
+            <h2>Matched Sessions</h2>
+            <p class="muted">Uncheck any session to exclude it from the LLM payload before generating.</p>
+          </div>
+          <div class="btn-group">
+            <button id="select-all-btn" class="btn btn-small btn-secondary" type="button">Select All</button>
+            <button id="unselect-all-btn" class="btn btn-small btn-secondary" type="button">Unselect All</button>
+          </div>
+        </div>
+
+        <div id="sessions-list" class="sessions-list"></div>
+
+        <!-- Explanatory Empty State -->
+        <div id="empty-state-panel" class="empty-state hidden">
+          <h3 id="empty-state-title">No matching sessions</h3>
+          <p id="empty-state-explanation"></p>
+          <div class="empty-diagnostics">
+            <div><strong>Active Window:</strong> <span id="empty-state-window"></span></div>
+            <div><strong>Searched Paths:</strong> <ul id="empty-state-paths"></ul></div>
+            <div><strong>Active Allowlist:</strong> <ul id="empty-state-allowlist"></ul></div>
+          </div>
+          <div id="empty-state-actions" class="actions-row"></div>
+        </div>
+      </div>
+
+      <!-- Expandable Exact Redacted Payload Inspector -->
+      <div class="card">
+        <details id="payload-inspector">
+          <summary class="inspector-summary">
+            <span>Inspect Exact Compacted &amp; Redacted Payload Sent to LLM</span>
+            <span id="redaction-badge" class="badge">0 secrets redacted</span>
+          </summary>
+          <div id="redaction-breakdown" class="meta-text"></div>
+          <pre id="payload-json-view" class="code-block"></pre>
+        </details>
+      </div>
+
+      <!-- Explicit Generation Bar -->
+      <div class="card generate-bar">
+        <div class="controls-row">
+          <label class="field inline-field">
+            <span>Language</span>
+            <select id="language-select">
+              <option value="en">English (en)</option>
+              <option value="es">Espa&ntilde;ol (es)</option>
+              <option value="custom">Custom...</option>
+            </select>
+          </label>
+          <input id="custom-language-input" class="hidden" type="text" placeholder="e.g. fr, de, pt" />
+
+          <div class="field inline-field">
+            <span>Output Format</span>
+            <div class="segmented" role="group" aria-label="Output format">
+              <button id="fmt-slack-btn" class="seg-btn active" type="button" data-format="slack">Slack (mrkdwn)</button>
+              <button id="fmt-teams-btn" class="seg-btn" type="button" data-format="teams">Teams (Markdown)</button>
+            </div>
+          </div>
+
+          <button id="generate-btn" class="btn btn-primary" type="button">Generate Standup Draft</button>
+        </div>
+        <div id="generate-status" class="meta-text"></div>
+      </div>
+
+      <!-- Post-Generation Editable 4-Block Standup Draft -->
+      <section id="draft-section" class="card hidden">
+        <div class="section-header">
+          <div>
+            <h2>Editable 4-Block Standup Draft</h2>
+            <p class="muted">
+              Draft only — never saved to disk and never auto-posted. Edit any block freely; toggling Slack/Teams re-renders instantaneously with zero LLM calls.
+            </p>
+          </div>
+          <div class="btn-group">
+            <button id="copy-draft-btn" class="btn btn-primary" type="button">Copy to Clipboard</button>
+            <span id="copy-feedback" class="copy-feedback hidden">Copied!</span>
+          </div>
+        </div>
+
+        <div id="draft-meta" class="meta-text"></div>
+
+        <div id="draft-blocks-editor" class="blocks-grid"></div>
+
+        <label class="field">
+          <span>Formatted Output Ready to Paste (<span id="active-format-label">Slack mrkdwn</span>)</span>
+          <textarea id="formatted-output-textarea" rows="12" class="mono-textarea"></textarea>
+        </label>
+      </section>
+    </section>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="modal-content card">
+        <div class="section-header">
+          <h2 id="settings-title">Settings</h2>
+          <button id="close-settings-btn" class="btn btn-small btn-secondary" type="button">Close</button>
+        </div>
+
+        <div class="settings-grid">
+          <label class="field">
+            <span>Workspace Allowlist (one path per line)</span>
+            <textarea id="settings-allowlist" rows="4"></textarea>
+          </label>
+          <label class="field">
+            <span>Workspace Denylist (one path per line)</span>
+            <textarea id="settings-denylist" rows="3"></textarea>
+          </label>
+          <div class="field">
+            <span>Working Days</span>
+            <div id="settings-working-days" class="weekday-row"></div>
+          </div>
+          <label class="field">
+            <span>Timezone (IANA)</span>
+            <input id="settings-timezone" type="text" />
+          </label>
+          <label class="field">
+            <span>Holidays (YYYY-MM-DD, comma or newline separated)</span>
+            <textarea id="settings-holidays" rows="2"></textarea>
+          </label>
+          <label class="field">
+            <span>LLM Provider</span>
+            <select id="settings-provider-select"></select>
+          </label>
+          <label class="field">
+            <span>Model (optional)</span>
+            <input id="settings-model" type="text" />
+          </label>
+          <label class="field">
+            <span>Base URL (optional)</span>
+            <input id="settings-base-url" type="text" />
+          </label>
+          <label class="field">
+            <span>CLI Executable Path (optional)</span>
+            <input id="settings-cli-path" type="text" />
+          </label>
+          <label class="field hidden" id="settings-apikey-wrap">
+            <span>Update API Key (OS Credential Manager only)</span>
+            <input id="settings-apikey" type="password" autocomplete="off" placeholder="Leave blank to keep existing key" />
+          </label>
+        </div>
+
+        <div class="actions-row">
+          <button id="save-settings-btn" class="btn btn-primary" type="button">Save Settings</button>
+          <button id="cancel-settings-btn" class="btn btn-secondary" type="button">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

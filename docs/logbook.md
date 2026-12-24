@@ -143,3 +143,14 @@ Append-only engineering log recording meaningful milestones, decisions, and Spec
   - Extended `src/standup_ai/config.py` with atomic, secret-rejecting `StandupPreferences` persistence; persisted only `last_generated_at` in `state.json` (never draft text) and never auto-posted.
   - Added 24 unit and integration tests (`187 passed` total across Specs 001–005, 0 regressions).
 - **Next:** Open Pull Request to merge `005-standup-draft-and-formatting` into `main`, then proceed to Spec 006 (`local-web-ui`).
+
+## 2026-12-24 — Spec 006 (`006-local-web-ui`) implemented
+- **Agent / Contributor:** GitHub Copilot CLI
+- **Branch / Spec:** `006-local-web-ui` / `specs/006-local-web-ui`
+- **Done:**
+  - Completed Spec Kit flow (`specify` → `plan` → `tasks` → `analyze` → `implement` → `converge`) for `specs/006-local-web-ui/`.
+  - Implemented Windows-first CLI launcher (`src/standup_ai/cli.py`, `__main__.py`, `standup-ai` script) binding strictly to `127.0.0.1`, rotating a random per-launch token, printing the URL, and opening the browser with graceful fallback.
+  - Implemented FastAPI backend (`src/standup_ai/web/{schemas,security,service,app}.py`) and `WorkingSchedule` persistence in `config.py`, enforcing `Host`, `Origin`/`Referer`, zero-CORS, and `X-Standup-Token` security checks, per-session checkbox exclusion, exact redacted payload preview, explicit-only LLM generation, zero draft persistence on disk, and zero-LLM Slack/Teams toggle.
+  - Built zero-CDN static UI (`src/standup_ai/web/static/{index.html,styles.css,app.js}`) with onboarding wizard, workspace preview, payload inspector, actionable empty states, editable 4-block standup view, one-click copy, and settings modal.
+  - Added automated security, API, CLI, and 30-session `<30s` performance tests (`199 passed` across Specs 001–006, 0 regressions).
+- **Next:** Push branch `006-local-web-ui` and open Pull Request to merge into `main`, then proceed to Spec 007 (`demo-mode`).
