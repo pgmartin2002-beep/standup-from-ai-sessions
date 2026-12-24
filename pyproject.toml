@@ -8,6 +8,7 @@ version = "0.1.0"
 description = "Local AI coding session readers and standup time-window utilities"
 requires-python = ">=3.11"
 dependencies = [
+    "keyring>=25.0",
     "PyYAML>=6.0",
     "tzdata>=2024.1",
     "tzlocal>=5.0",

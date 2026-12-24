@@ -117,3 +117,13 @@ Append-only engineering log recording meaningful milestones, decisions, and Spec
   - Redacted remaining Git-derived paths (`workspace_path`, `repo_root`), commit identity fields (`author_name`, `author_email`), and Git error/warning strings in `src/standup_ai/signals/local_git.py` (`T022`).
   - Added synthetic regression tests in `tests/unit/test_classifier.py` and `tests/unit/test_local_git.py`; full test suite passing.
 - **Next:** Run `/speckit-converge` or merge via PR.
+
+## 2026-12-23 — Spec 004 (`004-llm-provider-adapters`) implemented
+- **Agent / Contributor:** GitHub Copilot CLI
+- **Branch / Spec:** `004-llm-provider-adapters` / `specs/004-llm-provider-adapters`
+- **Done:**
+  - Implemented pluggable `LLMProvider` and `CredentialStore` contracts, models, privacy/output guardrails (enforcing `RedactedPayload`, `****` residual secret masking, untrusted-data framing, and fail-fast JSON validation with zero retries), and `OsKeyringCredentialStore` / `InMemoryCredentialStore`.
+  - Implemented all 7 provider adapters across 3 categories: `CopilotCliProvider` & `ClaudeCliProvider` (non-interactive tool-disabled flags, Windows process-tree timeout cleanup, dual-layer session self-exclusion in `scanner.py`), `DirectApiProvider` (OpenAI, Anthropic, GitHub Models, OpenAI-compatible), and strict loopback-only `OllamaProvider`.
+  - Implemented `detect_local_providers`/`detect_providers` (explicit-choice rule when ≥2 authenticated CLIs are available) and `create_provider()` factory, plus `load_provider_config`/`save_provider_config` in `config.py`.
+  - Added comprehensive unit and cross-provider contract conformance tests (`159 passed`, 0 regressions across Specs 001–004).
+- **Next:** Run `/speckit-converge`, commit implementation on `004-llm-provider-adapters`, and open a Pull Request.

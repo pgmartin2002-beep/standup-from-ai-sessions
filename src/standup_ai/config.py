@@ -200,3 +200,110 @@ def save_privacy_settings(settings: PrivacySettings, config_path: Path | None = 
             except FileNotFoundError:
                 pass
     return path
+
+
+def _provider_config_path(config_path: Path | None) -> Path:
+    return config_path or default_config_dir() / "provider.json"
+
+
+def load_provider_config(
+    config_path: Path | None = None,
+) -> tuple[object | None, tuple[IngestionWarning, ...]]:
+    """Load non-secret ProviderConfig from disk, rejecting any secret key or value."""
+    from standup_ai.providers.models import (
+        CredentialReference,
+        ProviderConfig,
+        ProviderError,
+        ProviderId,
+    )
+
+    path = _provider_config_path(config_path)
+    if not path.exists():
+        return None, ()
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError):
+        return None, (_warning(WarningCode.INVALID_CONFIG_FILE, path),)
+    if _contains_secret_key(data) or _contains_secret_value(data):
+        return None, (_warning(WarningCode.SECRET_REJECTED_IN_CONFIG, path),)
+    try:
+        if not isinstance(data, dict):
+            raise ValueError("provider configuration root must be an object")
+        allowed = {
+            "provider_id",
+            "model",
+            "base_url",
+            "timeout_seconds",
+            "keyring_service",
+            "keyring_account",
+            "executable_path",
+        }
+        if set(data) - allowed:
+            raise ValueError("provider configuration contains unsupported fields")
+        provider_id = ProviderId(data["provider_id"])
+        cred_ref = None
+        if "keyring_service" in data or "keyring_account" in data:
+            cred_ref = CredentialReference(
+                service=data["keyring_service"],
+                account=data["keyring_account"],
+            )
+        return (
+            ProviderConfig(
+                provider_id=provider_id,
+                model=data.get("model"),
+                base_url=data.get("base_url"),
+                timeout_seconds=float(data.get("timeout_seconds", 30.0)),
+                credential_ref=cred_ref,
+                executable_path=data.get("executable_path"),
+            ),
+            (),
+        )
+    except (KeyError, TypeError, ValueError, ProviderError):
+        return None, (_warning(WarningCode.INVALID_CONFIG_FILE, path),)
+
+
+def save_provider_config(config: object, config_path: Path | None = None) -> Path:
+    """Persist non-secret ProviderConfig atomically, refusing any embedded secret values."""
+    from standup_ai.providers.models import ProviderConfig
+
+    if not isinstance(config, ProviderConfig):
+        raise TypeError("config must be a ProviderConfig instance")
+    path = _provider_config_path(config_path)
+    payload: dict[str, object] = {
+        "provider_id": config.provider_id.value,
+        "model": config.model,
+        "base_url": config.base_url,
+        "timeout_seconds": config.timeout_seconds,
+        "executable_path": config.executable_path,
+    }
+    if config.credential_ref is not None:
+        payload["keyring_service"] = config.credential_ref.service
+        payload["keyring_account"] = config.credential_ref.account
+
+    if _contains_secret_key(payload) or _contains_secret_value(payload):
+        raise ValueError("provider configuration cannot contain secret fields or values")
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary_path: str | None = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            dir=path.parent,
+            prefix=f".{path.name}.",
+            suffix=".tmp",
+            delete=False,
+        ) as handle:
+            temporary_path = handle.name
+            json.dump(payload, handle, ensure_ascii=False, sort_keys=True)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(temporary_path, path)
+        temporary_path = None
+    finally:
+        if temporary_path is not None:
+            try:
+                os.unlink(temporary_path)
+            except FileNotFoundError:
+                pass
+    return path
