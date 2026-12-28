@@ -6,6 +6,7 @@
 *.key
 secrets.*
 credentials.*
+!src/standup_ai/**/credentials.py
 
 # Local app config & session dumps (never commit real AI sessions)
 .standup-config.json

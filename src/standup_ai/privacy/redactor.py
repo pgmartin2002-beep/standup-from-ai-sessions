@@ -42,17 +42,31 @@ _RULES = (
     (
         SecretCategory.PASSWORD,
         re.compile(
-            r"(?i)\b(password|passwd|pwd|secret|api[_-]?key|access[_-]?token|"
-            r"auth[_-]?token|client[_-]?secret|private[_-]?key)\s*([:=])\s*"
-            r"(?!\[REDACTED:)([\"']?)([^\s\"';,}]{6,})"
+            # Key: an identifier ending in a sensitive word, with optional
+            # prefixes (DB_PASSWORD, GITHUB_TOKEN, AZURE_OPENAI_API_KEY) and
+            # optional quotes ("password": ...). The word must end the
+            # identifier so fields such as input_tokens are left alone.
+            r"(?i)(?<![A-Za-z0-9])((?:[A-Za-z0-9]+[_-])*?"
+            r"(password|passwd|pwd|secret|token|api[_-]?key|access[_-]?key|"
+            r"account[_-]?key|shared[_-]?access[_-]?key|access[_-]?token|"
+            r"auth[_-]?token|client[_-]?secret|private[_-]?key))(?![A-Za-z0-9_-])"
+            r"([\"']?\s*[:=]\s*)(?!\[REDACTED:)([\"']?)([^\s\"';,}]{6,})"
         ),
         lambda match: (
-            f"{match.group(1)}{match.group(2)}"
-            f"{match.group(3)}[REDACTED:"
-            f"{'API_KEY' if re.sub(r'[_-]', '', match.group(1).casefold()) in {'apikey', 'accesstoken'} else 'PASSWORD'}]"
+            f"{match.group(1)}{match.group(3)}"
+            f"{match.group(4)}[REDACTED:{_password_rule_category(match.group(2))}]"
         ),
     ),
 )
+
+_API_KEY_WORDS = frozenset(
+    {"apikey", "accesstoken", "token", "accesskey", "accountkey", "sharedaccesskey"}
+)
+
+
+def _password_rule_category(keyword: str) -> str:
+    normalized = re.sub(r"[_-]", "", keyword.casefold())
+    return "API_KEY" if normalized in _API_KEY_WORDS else "PASSWORD"
 
 
 def redact_text(text: str) -> tuple[str, dict[SecretCategory, int]]:

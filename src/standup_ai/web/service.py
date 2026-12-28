@@ -135,13 +135,13 @@ class _InMemoryCredentialStore:
         self._secrets: dict[tuple[str, str], str] = {}
 
     def get_secret(self, ref: CredentialReference) -> str | None:
-        return self._secrets.get((ref.service_name, ref.account_name))
+        return self._secrets.get((ref.service, ref.account))
 
     def set_secret(self, ref: CredentialReference, value: str) -> None:
-        self._secrets[(ref.service_name, ref.account_name)] = value
+        self._secrets[(ref.service, ref.account)] = value
 
     def delete_secret(self, ref: CredentialReference) -> None:
-        self._secrets.pop((ref.service_name, ref.account_name), None)
+        self._secrets.pop((ref.service, ref.account), None)
 
 
 class StandupWebService:
