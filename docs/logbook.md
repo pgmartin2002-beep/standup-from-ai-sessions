@@ -177,3 +177,12 @@ Append-only engineering log recording meaningful milestones, decisions, and Spec
   - Prepared `.github/workflows/tests.yml` (Windows 3.11–3.13 + Ubuntu 3.12, with an import check) on branch `ci/tests-workflow`; pushing it needs a token with `workflow` scope.
   - `220 passed` on Python 3.11 and 3.12.
 - **Next:** Follow-up: Copilot CLI provider passes the prompt as an argv value, which goes through `cmd.exe` when `copilot` resolves to the npm `.cmd` shim on Windows (metacharacter injection, 8,191-char limit).
+
+## 2026-12-28 — Spec Kit integration for Claude Code
+- **Agent / Contributor:** Claude Code
+- **Branch / Spec:** `chore/speckit-claude-integration` / tooling
+- **Done:**
+  - Installed the Spec Kit `claude` integration alongside `copilot` with Spec Kit v1.5.1 (the version the repo was initialized with), PowerShell scripts: `uvx --from git+https://github.com/github/spec-kit.git@v1.5.1 specify integration install claude --script ps --force`.
+  - Added `.claude/skills/speckit-*` (same skill bodies as `.github/skills/`; only Claude-specific frontmatter differs) and `.specify/integrations/claude.manifest.json`. Shared templates, scripts and the constitution are unchanged; the default integration stays `copilot`.
+  - `/speckit-*` commands now work in Claude Code as well as GitHub Copilot CLI.
+- **Next:** When upgrading Spec Kit, upgrade both integrations together so the two skill sets stay in sync.
