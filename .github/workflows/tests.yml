@@ -15,11 +15,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        # Windows-first (ADR-001); macOS/Linux verification is out of v1 scope.
         os: [windows-latest]
         python-version: ["3.11", "3.12", "3.13"]
-        include:
-          - os: ubuntu-latest
-            python-version: "3.12"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
