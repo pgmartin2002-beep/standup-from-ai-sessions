@@ -165,3 +165,15 @@ Append-only engineering log recording meaningful milestones, decisions, and Spec
   - Wired `--demo` CLI flag, strict host-machine isolation in `StandupWebService` (in-memory settings/state/credentials, `git_snapshots_override` in `enrich_sessions`, zero disk/keyring/subprocess access), `POST /api/demo/reset`, and persistent Demo Mode UI banner with Reset Demo button.
   - Added unit and reusable offline E2E verification tests (`211 passed` across Specs 001–007, 0 regressions).
 - **Next:** Commit and push `007-demo-mode` and open Pull Request to merge into `main`, then proceed to Spec 008 (`github-integration`).
+
+## 2026-12-28 — Fix clean-clone breakage, harden secret redaction, add CI
+- **Agent / Contributor:** Claude Code (review of PRs #7–#14)
+- **Branch / Spec:** `fix/clean-clone-redaction-ci` / Specs 002, 004, 006
+- **Done:**
+  - `.gitignore` pattern `credentials.*` silently excluded `src/standup_ai/providers/credentials.py`, so `main` failed to import on any clean clone since PR #10. Un-ignored source files named `credentials.py` and added the module (`OsKeyringCredentialStore` failing closed on fail/null backends or a locked vault, `InMemoryCredentialStore`), reconstructed from `tests/unit/test_credentials.py` and the Spec 004 contract.
+  - `config.py` annotated with `WorkingSchedule` without importing it at module level: `NameError` on Python 3.11–3.13 (only 3.14's lazy annotations hid it). Moved the import to the top.
+  - Demo-mode in-memory credential store used non-existent `ref.service_name`/`ref.account_name`; switched to `ref.service`/`ref.account`.
+  - Redactor (Spec 002) missed `DB_PASSWORD=…`, `GITHUB_TOKEN=…`, `AZURE_OPENAI_API_KEY=…`, quoted JSON keys (`"password": "…"`) and Azure `AccountKey=…`. Broadened the key/value rule while leaving fields like `input_tokens` untouched; added regression tests.
+  - Prepared `.github/workflows/tests.yml` (Windows 3.11–3.13 + Ubuntu 3.12, with an import check) on branch `ci/tests-workflow`; pushing it needs a token with `workflow` scope.
+  - `220 passed` on Python 3.11 and 3.12.
+- **Next:** Follow-up: Copilot CLI provider passes the prompt as an argv value, which goes through `cmd.exe` when `copilot` resolves to the npm `.cmd` shim on Windows (metacharacter injection, 8,191-char limit).

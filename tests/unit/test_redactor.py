@@ -57,3 +57,38 @@ def test_synthetic_fixture_redacts_secrets_and_preserves_clean_engineering():
     assert "synthetic-" not in redacted
     clean_text = clean["message"]["content"]
     assert redact_text(clean_text) == (clean_text, {category: 0 for category in SecretCategory})
+
+
+import pytest
+
+
+@pytest.mark.parametrize(
+    ("source", "raw_value", "category"),
+    [
+        ("DB_PASSWORD=synthetic-pass-01", "synthetic-pass-01", SecretCategory.PASSWORD),
+        ("export GITHUB_TOKEN=synthetictoken0001", "synthetictoken0001", SecretCategory.API_KEY),
+        (
+            "AZURE_OPENAI_API_KEY=3f9a1c2b4d5e6f708192a3b4c5d6e7f8",
+            "3f9a1c2b4d5e6f708192a3b4c5d6e7f8",
+            SecretCategory.API_KEY,
+        ),
+        ('{"password": "synthetic-pass-02"}', "synthetic-pass-02", SecretCategory.PASSWORD),
+        ("{'client_secret': 'synthetic-pass-03'}", "synthetic-pass-03", SecretCategory.PASSWORD),
+        (
+            "DefaultEndpointsProtocol=https;AccountName=demo;AccountKey=c3ludGhldGljLWtleS0wMQ==;",
+            "c3ludGhldGljLWtleS0wMQ==",
+            SecretCategory.API_KEY,
+        ),
+        ("app-secret: synthetic-pass-04", "synthetic-pass-04", SecretCategory.PASSWORD),
+    ],
+)
+def test_redacts_env_style_json_and_azure_secrets(source, raw_value, category):
+    redacted, counts = redact_text(source)
+    assert raw_value not in redacted
+    assert f"[REDACTED:{category.name}]" in redacted
+    assert sum(counts.values()) == 1
+
+
+def test_token_usage_fields_and_prose_are_not_redacted():
+    clean = '{"input_tokens": 123456, "output_tokens": 654321, "cache_read_input_tokens": 1000000} tokens: plenty'
+    assert redact_text(clean)[0] == clean
