@@ -191,3 +191,30 @@ python -m pip install --user --upgrade https://github.com/pgmartin2002-beep/stan
 
 MIT — see repository license metadata.
 
+---
+
+## Would You Like to Contribute?
+
+Clone the repository and set up a local development environment on Windows (Python 3.11+):
+
+```powershell
+git clone https://github.com/pgmartin2002-beep/standup-from-ai-sessions.git
+cd standup-from-ai-sessions
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -e ".[dev]"
+```
+
+Run the test suite and launch the app in Demo Mode locally:
+
+```powershell
+python -m pytest -q
+standup-ai --demo
+```
+
+Before opening a Pull Request:
+- Read [`docs/intent.md`](./docs/intent.md), [`docs/adr/`](./docs/adr/), and [`AGENTS.md`](./AGENTS.md) for architecture decisions and our Spec-Driven Development workflow.
+- Always work on a dedicated branch and open a Pull Request into `main`.
+- Keep tests and fixtures 100% anonymized—never commit real session logs, tokens, or company-internal data.
+
+
