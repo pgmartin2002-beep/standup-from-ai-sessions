@@ -33,7 +33,7 @@ Spec 004 has no dependencies, so it can be developed in parallel with 001–002.
 
 ## V1 Overview
 
-**Progress (2026-12-28):** 7 of 12 specs are implemented and merged to `main`; 5 are pending. Next: 008 `packaging-and-release` (GitHub integration is 009).
+**Progress (2027-01-01):** 7 of 12 specs are implemented and merged to `main`; 008 `packaging-and-release` is implemented (PR pending); 4 remain pending. Next: 009 `optional-github-integration`.
 
 "Implemented and merged" means the code and its tests are in `main`. It does not mean the app was verified from a clean install, which is part of Spec 008.
 
@@ -46,7 +46,7 @@ Spec 004 has no dependencies, so it can be developed in parallel with 001–002.
 | 005 | `standup-draft-and-formatting` | 4-block draft generation, `[inferred]` tagging, Slack/Teams formatting, language & template | 003, 004 | Implemented and merged (PR #12) |
 | 006 | `local-web-ui` | Local CLI + `127.0.0.1` web UI (onboarding, session checkboxes, payload preview, editor, copy, empty states) | 001–005 | Implemented and merged (PR #13) |
 | 007 | `demo-mode` | `--demo` mode with bundled synthetic sessions and data + end-to-end verification | 006 | Implemented and merged (PR #14) |
-| 008 | `packaging-and-release` | One-command Windows install, README, CI and clean-machine verification | 006, 007 | Pending |
+| 008 | `packaging-and-release` | One-command Windows install, README, CI and clean-machine verification | 006, 007 | Implemented (PR pending) |
 | 009 | `optional-github-integration` | Optional GitHub source (pushed commits, PRs, pending reviews) via `gh` or PAT | 003, 006 | Pending |
 | 010 | `optional-jira-integration` | Optional Jira source (tickets moved/assigned/blocked) via API Token + OS credential storage | 003, 006 | Pending |
 | 011 | `optional-outlook-calendar-integration` | Optional Outlook 365 calendar source + reusable Microsoft Graph connection | 005, 006, ADR-005 | Pending |

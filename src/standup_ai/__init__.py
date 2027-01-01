@@ -1,5 +1,9 @@
 """Core models and utilities for local AI session standup generation."""
 
+from standup_ai.version import get_version
+
+__version__ = get_version()
+
 from standup_ai.models import (
     AgentType,
     EventKind,
@@ -91,6 +95,8 @@ from standup_ai.signals import (
 from standup_ai.sources import OptionalSource, OptionalSourceResult, SourceStatus
 
 __all__ = [
+    "__version__",
+    "get_version",
     "AgentType",
     "DEFAULT_TICKET_PATTERN",
     "EnrichmentReport",

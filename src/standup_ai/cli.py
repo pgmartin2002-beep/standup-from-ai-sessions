@@ -14,11 +14,33 @@ from urllib.parse import urlencode
 import uvicorn
 
 from standup_ai.ingestion.paths import SessionSourcePaths, resolve_default_paths
+from standup_ai.version import MIN_PYTHON_VERSION, get_version
 from standup_ai.web.app import create_app
 from standup_ai.web.security import generate_launch_token
 from standup_ai.web.service import StandupWebService
 
 LOOPBACK_HOST = "127.0.0.1"
+
+
+def check_runtime_version(
+    version_info: tuple[int, ...] | None = None,
+) -> tuple[bool, str | None]:
+    """Validate that the active Python runtime meets the minimum supported version."""
+    current = tuple(sys.version_info[:2]) if version_info is None else tuple(version_info[:2])
+    if current >= MIN_PYTHON_VERSION:
+        return True, None
+    req_major, req_minor = MIN_PYTHON_VERSION
+    cur_major = current[0] if len(current) > 0 else 0
+    cur_minor = current[1] if len(current) > 1 else 0
+    message = (
+        f"Error: standup-ai requires Python {req_major}.{req_minor}+ "
+        f"(detected Python {cur_major}.{cur_minor}).\n"
+        "Install or upgrade Python on Windows:\n"
+        "  winget install Python.Python.3.12\n"
+        "or download the Windows installer from https://www.python.org/downloads/windows/ "
+        '(check "Add python.exe to PATH"), then reopen PowerShell.'
+    )
+    return False, message
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -28,6 +50,13 @@ def build_parser() -> argparse.ArgumentParser:
             "Launch the local-only (127.0.0.1) web UI for drafting daily standups "
             "from local AI coding sessions."
         ),
+    )
+    parser.add_argument(
+        "-V",
+        "--version",
+        action="version",
+        version=f"%(prog)s {get_version()}",
+        help="Show the installed standup-ai version and exit.",
     )
     parser.add_argument(
         "--port",
@@ -108,7 +137,13 @@ def main(
     *,
     browser_opener: Callable[[str], bool] | None = None,
     server_runner: Callable[[uvicorn.Server, list[socket.socket]], None] | None = None,
+    python_version_info: tuple[int, ...] | None = None,
 ) -> int:
+    ok, runtime_error = check_runtime_version(python_version_info)
+    if not ok:
+        print(runtime_error, file=sys.stderr)
+        return 2
+
     parser = build_parser()
     args = parser.parse_args(list(argv) if argv is not None else None)
 
