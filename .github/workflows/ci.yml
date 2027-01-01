@@ -7,6 +7,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   test-windows:
     name: Windows (Python ${{ matrix.python-version }})
@@ -14,7 +17,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.11", "3.12"]
+        # Windows-first (ADR-001); macOS/Linux verification is out of v1 scope.
+        python-version: ["3.11", "3.12", "3.13"]
 
     steps:
       - name: Checkout repository
@@ -24,6 +28,7 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
+          cache: pip
 
       - name: Install package and dev dependencies
         shell: pwsh
@@ -31,9 +36,13 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -e ".[dev]"
 
+      - name: Import check (catches files missing from the repo)
+        shell: pwsh
+        run: python -c "import standup_ai, standup_ai.cli, standup_ai.web.app"
+
       - name: Run automated test suite
         shell: pwsh
-        run: pytest
+        run: python -m pytest -q
 
       - name: Verify clean wheel install and bundled assets outside repo
         shell: pwsh

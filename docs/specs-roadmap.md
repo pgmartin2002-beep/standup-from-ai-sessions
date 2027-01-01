@@ -33,15 +33,19 @@ Spec 004 has no dependencies, so it can be developed in parallel with 001–002.
 
 ## V1 Overview
 
+**Progress (2027-01-01):** 7 of 12 specs are implemented and merged to `main`; 008 `packaging-and-release` is implemented (PR pending); 4 remain pending. Next: 009 `optional-github-integration`.
+
+"Implemented and merged" means the code and its tests are in `main`. It does not mean the app was verified from a clean install, which is part of Spec 008.
+
 | # | Target Spec Name | Scope | Depends On | Status |
 |---|---|---|---|---|
-| 001 | `session-readers-and-time-window` | Claude Code & Copilot CLI parsers + time window calculation | — | Implemented and validated |
-| 002 | `workspace-privacy-and-redaction` | Workspace allowlist/denylist, local JSONL compaction, secret redaction | 001 | Implemented and merged |
-| 003 | `local-git-and-deterministic-signals` | Local Git reader, applied vs. pending-review heuristics, ticket matching, de-duplication | 001, 002 | Implemented and merged |
+| 001 | `session-readers-and-time-window` | Claude Code & Copilot CLI parsers + time window calculation | — | Implemented and merged (PR #3) |
+| 002 | `workspace-privacy-and-redaction` | Workspace allowlist/denylist, local JSONL compaction, secret redaction | 001 | Implemented and merged (PR #7) |
+| 003 | `local-git-and-deterministic-signals` | Local Git reader, applied vs. pending-review heuristics, ticket matching, de-duplication | 001, 002 | Implemented and merged (PR #8) |
 | 004 | `llm-provider-adapters` | Pluggable LLM provider contract + Copilot CLI, Claude CLI, API key, Ollama adapters | — | Implemented and merged (PR #10) |
 | 005 | `standup-draft-and-formatting` | 4-block draft generation, `[inferred]` tagging, Slack/Teams formatting, language & template | 003, 004 | Implemented and merged (PR #12) |
-| 006 | `local-web-ui` | Local CLI + `127.0.0.1` web UI (onboarding, session checkboxes, payload preview, editor, copy, empty states) | 001–005 | Implemented and merged |
-| 007 | `demo-mode` | `--demo` mode with bundled synthetic sessions and data + end-to-end verification | 006 | Implemented and merged |
+| 006 | `local-web-ui` | Local CLI + `127.0.0.1` web UI (onboarding, session checkboxes, payload preview, editor, copy, empty states) | 001–005 | Implemented and merged (PR #13) |
+| 007 | `demo-mode` | `--demo` mode with bundled synthetic sessions and data + end-to-end verification | 006 | Implemented and merged (PR #14) |
 | 008 | `packaging-and-release` | One-command Windows install, README, CI and clean-machine verification | 006, 007 | Implemented (PR pending) |
 | 009 | `optional-github-integration` | Optional GitHub source (pushed commits, PRs, pending reviews) via `gh` or PAT | 003, 006 | Pending |
 | 010 | `optional-jira-integration` | Optional Jira source (tickets moved/assigned/blocked) via API Token + OS credential storage | 003, 006 | Pending |
@@ -56,7 +60,6 @@ Post-v1 work is listed at the end of this document.
 
 ### 001 — `session-readers-and-time-window`
 **Goal:** Read local AI coding sessions cleanly on Windows (and cross-platform paths) and attribute events accurately to the configured standup time window.
-**Status:** Implemented and validated on `001-session-readers-and-time-window` (2026-12-22).
 
 **Draft `/speckit-specify` input:**
 ```text
@@ -67,7 +70,6 @@ Read local AI coding session transcripts from Claude Code (%USERPROFILE%\.claude
 
 ### 002 — `workspace-privacy-and-redaction`
 **Goal:** Enforce the "Private by default" principle locally before any data reaches an LLM or UI preview.
-**Status:** Implementation complete; pending review on `002-workspace-privacy-and-redaction` (2026-12-22).
 
 **Draft `/speckit-specify` input:**
 ```text

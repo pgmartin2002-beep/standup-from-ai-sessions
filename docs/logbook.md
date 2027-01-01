@@ -176,3 +176,32 @@ Append-only engineering log recording meaningful milestones, decisions, and Spec
   - Captured 100% anonymized `--demo` UI screenshots (`docs/screenshots/demo-sessions-preview.png`, `docs/screenshots/demo-standup-draft.png`) and wrote the full newcomer-friendly `README.md` (single-command Windows install/launch/update/uninstall, `%APPDATA%\standup-from-ai-sessions` and Windows Credential Manager cleanup, Demo Mode, privacy, optional sources, troubleshooting).
   - Added `CHANGELOG.md`, Windows PR CI (`.github/workflows/ci.yml`), versioned release workflow (`.github/workflows/release.yml`), clean-Windows verification checklist (`docs/release-verification.md`), and `tests/test_packaging_and_release.py` (`225 passed`, isolated wheel install outside repo verified).
 - **Next:** Commit and push `008-packaging-and-release` and open Pull Request to merge into `main`, then proceed to Spec 009 (`optional-github-integration`).
+
+## 2026-12-28 — Fix clean-clone breakage, harden secret redaction, add CI
+- **Agent / Contributor:** Claude Code (review of PRs #7–#14)
+- **Branch / Spec:** `fix/clean-clone-redaction-ci` / Specs 002, 004, 006
+- **Done:**
+  - `.gitignore` pattern `credentials.*` silently excluded `src/standup_ai/providers/credentials.py`, so `main` failed to import on any clean clone since PR #10. Un-ignored source files named `credentials.py` and added the module (`OsKeyringCredentialStore` failing closed on fail/null backends or a locked vault, `InMemoryCredentialStore`), reconstructed from `tests/unit/test_credentials.py` and the Spec 004 contract.
+  - `config.py` annotated with `WorkingSchedule` without importing it at module level: `NameError` on Python 3.11–3.13 (only 3.14's lazy annotations hid it). Moved the import to the top.
+  - Demo-mode in-memory credential store used non-existent `ref.service_name`/`ref.account_name`; switched to `ref.service`/`ref.account`.
+  - Redactor (Spec 002) missed `DB_PASSWORD=…`, `GITHUB_TOKEN=…`, `AZURE_OPENAI_API_KEY=…`, quoted JSON keys (`"password": "…"`) and Azure `AccountKey=…`. Broadened the key/value rule while leaving fields like `input_tokens` untouched; added regression tests.
+  - Prepared `.github/workflows/tests.yml` (Windows 3.11–3.13 + Ubuntu 3.12, with an import check) on branch `ci/tests-workflow`; pushing it needs a token with `workflow` scope.
+  - `220 passed` on Python 3.11 and 3.12.
+- **Next:** Follow-up: Copilot CLI provider passes the prompt as an argv value, which goes through `cmd.exe` when `copilot` resolves to the npm `.cmd` shim on Windows (metacharacter injection, 8,191-char limit).
+
+## 2026-12-28 — Spec Kit integration for Claude Code
+- **Agent / Contributor:** Claude Code
+- **Branch / Spec:** `chore/speckit-claude-integration` / tooling
+- **Done:**
+  - Installed the Spec Kit `claude` integration alongside `copilot` with Spec Kit v1.5.1 (the version the repo was initialized with), PowerShell scripts: `uvx --from git+https://github.com/github/spec-kit.git@v1.5.1 specify integration install claude --script ps --force`.
+  - Added `.claude/skills/speckit-*` (same skill bodies as `.github/skills/`; only Claude-specific frontmatter differs) and `.specify/integrations/claude.manifest.json`. Shared templates, scripts and the constitution are unchanged; the default integration stays `copilot`.
+  - `/speckit-*` commands now work in Claude Code as well as GitHub Copilot CLI.
+- **Next:** When upgrading Spec Kit, upgrade both integrations together so the two skill sets stay in sync.
+
+## 2027-01-01 — Sync `008-packaging-and-release` with `main` and unify Windows CI
+- **Agent / Contributor:** GitHub Copilot CLI
+- **Branch / Spec:** `008-packaging-and-release` / `specs/008-packaging-and-release`
+- **Done:**
+  - Merged `main` (PRs #15–#18) into `008-packaging-and-release` and resolved doc conflicts in `docs/logbook.md` and `docs/specs-roadmap.md`.
+  - Unified `.github/workflows/tests.yml` into `.github/workflows/ci.yml` (Windows Python 3.11–3.13, `permissions: contents: read`, pip cache, clean-clone import check, `pytest`, and isolated wheel-install asset smoke test) and removed the duplicate `tests.yml`.
+- **Next:** Push `008-packaging-and-release` and open Pull Request into `main`.

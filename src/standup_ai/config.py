@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Mapping
 
 from standup_ai.ingestion.paths import normalize_workspace_path
-from standup_ai.models import IngestionWarning, WarningCode
+from standup_ai.models import IngestionWarning, WarningCode, WorkingSchedule
 
 
 def default_config_dir(
@@ -440,7 +440,6 @@ def load_working_schedule(
 ) -> tuple[WorkingSchedule, tuple[IngestionWarning, ...]]:
     """Load non-secret WorkingSchedule from disk, rejecting any secret key or value."""
     from datetime import date
-    from standup_ai.models import WorkingSchedule
 
     path = _working_schedule_path(config_path)
     if not path.exists():
@@ -482,7 +481,6 @@ def save_working_schedule(
     config_path: Path | None = None,
 ) -> Path:
     """Persist non-secret WorkingSchedule atomically, refusing embedded secrets."""
-    from standup_ai.models import WorkingSchedule
 
     if not isinstance(schedule, WorkingSchedule):
         raise TypeError("schedule must be a WorkingSchedule instance")

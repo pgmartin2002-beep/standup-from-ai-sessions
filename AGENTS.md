@@ -5,7 +5,7 @@ Instructions for AI coding agents (Claude Code, GitHub Copilot CLI, etc.) workin
 ## Workflow: Intent → ADR → GitHub Spec Kit (SDD) → Code
 1. **Read `docs/intent.md` first** to align with scope, principles, and v1 boundaries.
 2. **Check `docs/adr/`** before making architectural or stack choices; do not contradict accepted ADRs.
-3. **Follow GitHub Spec Kit (`.specify/` & `.github/skills/speckit-*`):**
+3. **Follow GitHub Spec Kit (`.specify/`, with the same skills installed for GitHub Copilot in `.github/skills/speckit-*` and for Claude Code in `.claude/skills/speckit-*`):**
    - Always invoke the official GitHub Spec Kit skills (`speckit-specify`, `speckit-clarify`, `speckit-plan`, `speckit-tasks`, `speckit-analyze`, `speckit-implement`, `speckit-converge`) so they resolve templates, create the `specs/NNN-.../` directories, update `.specify/feature.json`, and generate all required artifacts—never hand-craft spec folders or bypass the skills.
    - Keep `.specify/memory/constitution.md` aligned with `docs/intent.md` via `/speckit-constitution`.
    - Before running `speckit-specify` for a numbered spec, read its **Draft `/speckit-specify` input** in `docs/specs-roadmap.md` and pass that text as the feature description input.
